@@ -13,22 +13,22 @@ import {
   isWeekendSheetPath,
 } from "./fake-weekend-sheet-api.mjs";
 
-const PORT = Number(process.env.FAKE_API_PORT ?? 4010);
+const PORT = Number(process.env.FAKE_API_PORT ?? 4007);
 const SECRET = process.env.ORIGIN_SECRET;
 const HEALTH_MODES = ["ok", "down", "hang", "reset", "badbody", "notfound"];
 const HANG_MS = 15_000;
 
 const sessionApi = createSessionApi({
-  frontOrigin: process.env.FRONT_ORIGIN ?? "http://localhost:3100",
+  frontOrigin: process.env.FRONT_ORIGIN ?? "http://localhost:3005",
 });
 const itemsApi = createItemsApi({
   accessOf: sessionApi.accessOf,
-  frontOrigin: process.env.FRONT_ORIGIN ?? "http://localhost:3100",
+  frontOrigin: process.env.FRONT_ORIGIN ?? "http://localhost:3005",
 });
 
 const customersApi = createCustomersApi({
   accessOf: sessionApi.accessOf,
-  frontOrigin: process.env.FRONT_ORIGIN ?? "http://localhost:3100",
+  frontOrigin: process.env.FRONT_ORIGIN ?? "http://localhost:3005",
 });
 
 const availabilityApi = createAvailabilityApi({
