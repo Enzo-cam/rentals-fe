@@ -145,6 +145,31 @@ export function formatCalendarDate(
   return dayText({ year, month, day, hour: 0, minute: 0 }, now);
 }
 
+/**
+ * A real calendar day (`2030-03-08`) as it came, or `null` for a day that does not exist (`2030-02-30`), a time or any
+ * other text: what a `from` or `to` of the URL has to pass before it is sent to the API.
+ */
+export function parseCalendarDate(text: string): string | null {
+  const match = CALENDAR_DATE.exec(text);
+  if (!match) return null;
+  return isRealDay(Number(match[1]), Number(match[2]), Number(match[3]))
+    ? text
+    : null;
+}
+
+/**
+ * Moves a calendar day by whole days with `Date.UTC`, which has no zone and no daylight saving time, so the day never
+ * slips. A text that is not a real day is given back as it came, like `formatCalendarDate`.
+ */
+export function addCalendarDays(date: string, days: number): string {
+  const real = parseCalendarDate(date);
+  if (!real) return date;
+  const [year, month, day] = real.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days))
+    .toISOString()
+    .slice(0, 10);
+}
+
 const LOCAL_INPUT = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
 
 /**
@@ -174,4 +199,13 @@ export function toLocalInput(instant: string): string {
 export function startOfTodayInstant(now: Date = new Date()): string {
   const { year, month, day } = localPartsOf(now);
   return `${year}-${two(month)}-${two(day)}T00:00:00${BUSINESS_UTC_OFFSET}`;
+}
+
+/**
+ * Today as a calendar day (`2030-03-08`) in the business zone, not the browser's or UTC's: at 02:00Z it is still the
+ * evening of the day before.
+ */
+export function todayCalendarDate(now: Date = new Date()): string {
+  const { year, month, day } = localPartsOf(now);
+  return `${year}-${two(month)}-${two(day)}`;
 }

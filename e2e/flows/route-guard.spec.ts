@@ -17,6 +17,7 @@ const GUARDED = [
   "/disponibilidad",
   "/reservas",
   "/reservas/x",
+  "/hoja",
 ];
 const UNGUARDED = ["/", "/ingresar", "/definir-contrasena"];
 

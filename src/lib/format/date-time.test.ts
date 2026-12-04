@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  addCalendarDays,
   formatCalendarDate,
   formatDateTime,
   formatDay,
   formatTime,
+  parseCalendarDate,
   startOfTodayInstant,
   toApiInstant,
   toLocalInput,
+  todayCalendarDate,
 } from "./date-time";
 
 const NOV = new Date("2026-11-01T12:00:00Z");
@@ -159,5 +162,74 @@ describe("startOfTodayInstant", () => {
     expect(startOfTodayInstant(new Date("2027-01-01T01:00:00Z"))).toBe(
       "2026-12-31T00:00:00-03:00",
     );
+  });
+});
+
+describe("todayCalendarDate", () => {
+  it("23:00 in Argentina is that day though UTC is the next", () => {
+    expect(todayCalendarDate(new Date("2030-03-09T02:00:00Z"))).toBe(
+      "2030-03-08",
+    );
+    expect(todayCalendarDate(new Date("2030-03-09T02:59:00Z"))).toBe(
+      "2030-03-08",
+    );
+  });
+
+  it("changes the day at 03:00Z, midnight in Argentina", () => {
+    expect(todayCalendarDate(new Date("2030-03-09T03:00:00Z"))).toBe(
+      "2030-03-09",
+    );
+    expect(todayCalendarDate(new Date("2030-03-09T15:00:00Z"))).toBe(
+      "2030-03-09",
+    );
+  });
+
+  it("takes the year of Argentina", () => {
+    expect(todayCalendarDate(new Date("2031-01-01T02:00:00Z"))).toBe(
+      "2030-12-31",
+    );
+  });
+});
+
+describe("addCalendarDays", () => {
+  it("crosses month, year and leap day", () => {
+    expect(addCalendarDays("2030-03-31", 1)).toBe("2030-04-01");
+    expect(addCalendarDays("2030-12-31", 1)).toBe("2031-01-01");
+    expect(addCalendarDays("2028-02-28", 1)).toBe("2028-02-29");
+    expect(addCalendarDays("2028-02-28", 2)).toBe("2028-03-01");
+    expect(addCalendarDays("2030-02-28", 1)).toBe("2030-03-01");
+  });
+
+  it("goes back with a negative number and stays with zero", () => {
+    expect(addCalendarDays("2030-03-01", -1)).toBe("2030-02-28");
+    expect(addCalendarDays("2031-01-01", -1)).toBe("2030-12-31");
+    expect(addCalendarDays("2030-03-08", 0)).toBe("2030-03-08");
+  });
+
+  it("adds the days of a week", () => {
+    expect(addCalendarDays("2030-03-05", 6)).toBe("2030-03-11");
+  });
+
+  it("gives back what it got when it is not a real day", () => {
+    expect(addCalendarDays("2030-02-30", 1)).toBe("2030-02-30");
+    expect(addCalendarDays("basura", 1)).toBe("basura");
+  });
+});
+
+describe("parseCalendarDate", () => {
+  it("gives back a real calendar day as it came", () => {
+    expect(parseCalendarDate("2030-03-08")).toBe("2030-03-08");
+    expect(parseCalendarDate("2028-02-29")).toBe("2028-02-29");
+  });
+
+  it("rejects 2030-02-30, a time and malformed text", () => {
+    expect(parseCalendarDate("2030-02-30")).toBeNull();
+    expect(parseCalendarDate("2029-02-29")).toBeNull();
+    expect(parseCalendarDate("2030-13-01")).toBeNull();
+    expect(parseCalendarDate("2030-03-08T10:00")).toBeNull();
+    expect(parseCalendarDate("2030-03-08T10:00:00Z")).toBeNull();
+    expect(parseCalendarDate("2030-3-8")).toBeNull();
+    expect(parseCalendarDate("basura")).toBeNull();
+    expect(parseCalendarDate("")).toBeNull();
   });
 });

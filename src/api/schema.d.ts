@@ -2831,13 +2831,18 @@ export interface paths {
         };
         /**
          * Read the weekend sheet
-         * @description What goes out and what comes back each day, with the detail of each booking. from and to are required calendar dates (YYYY-MM-DD) in Argentina time, to included, to not before from and at most 7 days in all. days has an entry for every date of the range, in order, also the empty ones: deliveries are the bookings whose deliveryAt falls on that day and pickups the ones whose pickupAt does, each list by that instant and id (a booking whose delivery and pickup are both in the range is in both). overdue is the overdue pickups as the stock rule defines them: confirmed or delivered bookings (no return recorded) whose pickup day has already ended at the server clock, and whose pickupAt is before from so they are not repeated in days, by pickupAt and id. They still hold their units, also a confirmed one that was never marked delivered, so the owner can fix its status. A pickup before from whose day has not ended yet is in neither days nor overdue. overdue is bounded only by the data of the business itself. Every status is listed except cancelled and a hold past its expiry; each booking keeps its status (hold, confirmed, delivered or returned). No pagination: the result is bounded by the range. Roles without view_prices get Booking: no line prices, freight, total or deposit, but with the address, the note, the customer and balanceDueCents (the stored total minus the deposit). Allowed for every role and also when the business is read only.
+         * @description What goes out and what comes back in a range of days, with the detail of each booking, one page at a time. from and to are required calendar dates (YYYY-MM-DD) in Argentina time, to included, to not before from and at most 7 days in all. items are movements: a booking appears once for its delivery (kind delivery, at its deliveryAt), once for its pickup (kind pickup, at its pickupAt) when each falls in the range, and once as an overdue pickup (kind overdue, at its pickupAt) when it is confirmed or delivered (no return recorded), its pickup is before from and its pickup day has already ended at the server clock. An overdue booking still holds its units, also a confirmed one that was never marked delivered, so the owner can fix its status. A pickup before from whose day has not ended yet is not listed. date is the Argentina day of at (YYYY-MM-DD). Items are ordered by at, then kind (overdue, delivery, pickup) and then the id of the booking, so the overdue ones come first because their at is before from. Every status is listed except cancelled and a hold past its expiry; each booking keeps its status (hold, confirmed, delivered or returned). kind keeps only the movements of that kind, status only the bookings in that status and q only the bookings whose customer matches the search of GET /customers?q (the name ignoring case, or the digits of the WhatsApp). The filters combine. Paginated by cursor: limit is 1 to 100 (50 by default), nextCursor is null on the last page, and a cursor is good only with the same from, to, kind, status and q it was taken with (limit may change). Each page is evaluated with the server clock at the time of its request: a hold expiring, the day changing or a return being recorded between pages can drop or add movements, but never repeat one. Roles without view_prices get Booking: no line prices, freight, total or deposit, but with the address, the note, the customer and balanceDueCents (the stored total minus the deposit). Allowed for every role and also when the business is read only.
          */
         get: {
             parameters: {
                 query: {
+                    limit?: number;
+                    cursor?: string;
                     from: string;
                     to: string;
+                    kind?: "overdue" | "delivery" | "pickup";
+                    status?: "hold" | "confirmed" | "delivered" | "returned";
+                    q?: string;
                 };
                 header?: never;
                 path?: never;
@@ -2845,16 +2850,16 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description The sheet. */
+                /** @description A page of the sheet. */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["WeekendSheetWithPrices"] | components["schemas"]["WeekendSheet"];
+                        "application/json": components["schemas"]["WeekendSheetPageWithPrices"] | components["schemas"]["WeekendSheetPage"];
                     };
                 };
-                /** @description invalid_request: from or to is missing or is not a calendar date, to is before from, or the range is more than 7 days. */
+                /** @description invalid_request or invalid_cursor: a query parameter is not valid (from or to missing or not a calendar date, to before from, more than 7 days, a kind or status that does not exist, cancelled included, q empty or over 100 characters, limit out of range), or the cursor does not belong to this list, range and filters. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4354,25 +4359,31 @@ export interface components {
             items: components["schemas"]["Booking"][];
             nextCursor: string | null;
         };
-        WeekendSheetWithPrices: {
-            days: components["schemas"]["WeekendSheetDayWithPrices"][];
-            overdue: components["schemas"]["BookingWithPrices"][];
+        WeekendSheetPageWithPrices: {
+            items: components["schemas"]["WeekendSheetMovementWithPrices"][];
+            nextCursor: string | null;
         };
-        WeekendSheetDayWithPrices: {
+        WeekendSheetMovementWithPrices: {
+            /** @enum {string} */
+            kind: "overdue" | "delivery" | "pickup";
+            /** Format: date-time */
+            at: string;
             /** Format: date */
             date: string;
-            deliveries: components["schemas"]["BookingWithPrices"][];
-            pickups: components["schemas"]["BookingWithPrices"][];
+            booking: components["schemas"]["BookingWithPrices"];
         };
-        WeekendSheet: {
-            days: components["schemas"]["WeekendSheetDay"][];
-            overdue: components["schemas"]["Booking"][];
+        WeekendSheetPage: {
+            items: components["schemas"]["WeekendSheetMovement"][];
+            nextCursor: string | null;
         };
-        WeekendSheetDay: {
+        WeekendSheetMovement: {
+            /** @enum {string} */
+            kind: "overdue" | "delivery" | "pickup";
+            /** Format: date-time */
+            at: string;
             /** Format: date */
             date: string;
-            deliveries: components["schemas"]["Booking"][];
-            pickups: components["schemas"]["Booking"][];
+            booking: components["schemas"]["Booking"];
         };
         QuoteLink: {
             /** Format: uri */

@@ -13,7 +13,7 @@ Los agentes corren **exactamente** estos comandos, desde la raíz del repo. Cada
 | Tests unitarios | `pnpm test:unit` | Vitest con 1 worker |
 | Build | `pnpm build` | Verifica que las páginas públicas se rendericen en el servidor |
 | Valores sensibles en el cliente | `pnpm check:client-env` | Después de `pnpm build`. AC-9 / INV-FE-04 |
-| E2E (360 px) | `pnpm test:e2e` | Después de `pnpm build`. Levanta la API falsa (`127.0.0.1:4010`) y `next start` (`:3100`) |
+| E2E (360 px) | `pnpm test:e2e` | Después de `pnpm build`. Levanta la API falsa (`127.0.0.1:4007`) y `next start` (`:3005`). Si otro proyecto ocupa esos puertos: `E2E_FRONT_PORT=… E2E_API_PORT=… pnpm test:e2e` |
 | Suite completa | `pnpm api:check && pnpm typecheck && pnpm lint && pnpm format:check && pnpm depcruise && pnpm test:unit && pnpm build && pnpm check:client-env && pnpm test:e2e` | Una sola vez, al final. Es lo que corre CI |
 | Sincronizar el contrato | `pnpm api:sync` | Copia `../rentals-be/openapi.json`, anota el commit en `src/api/openapi.source.json` y regenera `src/api/schema.d.ts` |
 | Verificar el cliente generado | `pnpm api:check` | Compara `schema.d.ts` con lo que genera `openapi.json`. No necesita `rentals-be` |

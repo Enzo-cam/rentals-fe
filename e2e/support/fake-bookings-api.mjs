@@ -105,6 +105,16 @@ export function createBookingsApi({ accessOf, customerOf, itemOf }) {
     return access.role === "crew" ? withoutPrices(shown) : shown;
   }
 
+  /**
+   * The live store, as it is now (an action moves a booking and the next read shows it): the bookings of the business of
+   * `access`, projected for its role. What the weekend sheet fake builds its movements on.
+   */
+  function shownBookingsOf(access) {
+    return store
+      .filter((booking) => booking.businessId === access.businessId)
+      .map((booking) => shownTo(access, booking));
+  }
+
   function act(req, res, access, id, action) {
     const rule = TRANSITIONS[action];
     if (!JSON_MEDIA_TYPE.test(req.headers["content-type"] ?? "")) {
@@ -303,5 +313,5 @@ export function createBookingsApi({ accessOf, customerOf, itemOf }) {
     return fail(res, 404, "not_found");
   }
 
-  return { handle, reset };
+  return { handle, reset, shownBookingsOf };
 }

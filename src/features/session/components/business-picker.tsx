@@ -40,7 +40,12 @@ export function BusinessPicker() {
                 variant="outline"
                 size="lg"
                 disabled={busy}
-                onClick={() => select.mutate(business.id)}
+                onClick={() =>
+                  select.mutate({
+                    businessId: business.id,
+                    role: business.role,
+                  })
+                }
                 className="h-auto w-full justify-start py-2 text-left whitespace-normal"
               >
                 {business.name} · {ROLE_LABELS[business.role]}

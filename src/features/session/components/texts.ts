@@ -22,6 +22,7 @@ export const NAVIGATION_TEXTS = {
   items: "Artículos",
   customers: "Clientes",
   bookings: "Reservas",
+  weekendSheet: "Hoja",
   account: "Cuenta",
 };
 
