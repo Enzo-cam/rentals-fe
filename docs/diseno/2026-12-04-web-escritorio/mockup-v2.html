@@ -1,0 +1,167 @@
+<style>
+@font-face{font-family:"Bricolage";src:url("/files/bricolage.woff2") format("woff2");font-weight:400 800;font-display:swap}
+.rz{font-family:"Bricolage",system-ui,sans-serif;color:#10291F;background:#fff;display:flex;height:600px;border-radius:0 0 10px 10px;overflow:hidden;font-variant-numeric:tabular-nums;text-align:left}
+.rz svg.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.rz aside{width:208px;background:#10291F;color:#F1E9D8;padding:20px 0 16px 14px;display:flex;flex-direction:column;flex:none}
+.rz .biz{padding:0 14px 18px 6px}
+.rz .biz b{display:block;font-size:17px;font-weight:700;letter-spacing:-.02em}
+.rz .biz span{font-size:12px;opacity:.6}
+.rz .grp{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.45;padding:14px 6px 6px}
+.rz .it{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 10px;font-size:14px;opacity:.78;position:relative;margin-right:14px;border-radius:8px}
+.rz .foot{margin-top:auto;padding:12px 6px 0;border-top:1px solid #ffffff1a;margin-right:14px;font-size:12.5px;opacity:.7;display:flex;align-items:center;gap:8px}
+/* Variante 1: pestaña que se une con el contenido */
+.rz.tab .it.on{background:#fff;color:#10291F;opacity:1;font-weight:700;margin-right:0;border-radius:10px 0 0 10px}
+.rz.tab .it.on svg{color:#C98A12}
+.rz.tab .it.on::before,.rz.tab .it.on::after{content:"";position:absolute;right:0;width:14px;height:14px;background:transparent}
+.rz.tab .it.on::before{top:-14px;border-bottom-right-radius:10px;box-shadow:5px 5px 0 5px #fff}
+.rz.tab .it.on::after{bottom:-14px;border-top-right-radius:10px;box-shadow:5px -5px 0 5px #fff}
+/* Variante 2: línea mostaza y texto encendido */
+.rz.line .it.on{opacity:1;font-weight:700;background:#ffffff0f}
+.rz.line .it.on::before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#F2B33D}
+.rz.line .it.on svg{color:#F2B33D}
+.rz main{flex:1;padding:24px 28px;overflow:hidden;min-width:0}
+.rz h1{font-size:26px;font-weight:600;letter-spacing:-.03em;margin:0;line-height:1.1}
+.rz .sub{font-size:13.5px;color:#3E5248;margin-top:4px}
+.rz .bar{display:flex;gap:10px;align-items:flex-end;margin:18px 0 20px;flex-wrap:wrap}
+.rz .f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:#3E5248}
+.rz .f .ctl{display:flex;align-items:center;gap:8px;border:1px solid #D9DFDB;border-radius:9px;padding:8px 12px;font-size:14px;font-weight:500;color:#10291F;background:#fff}
+.rz .f .ctl.ph{color:#8A978F;font-weight:400}
+.rz .seg{display:flex;border:1px solid #D9DFDB;border-radius:9px;overflow:hidden;font-size:13.5px;font-weight:600}
+.rz .seg span{padding:8px 12px;display:flex;align-items:center;gap:6px;border-right:1px solid #D9DFDB}
+.rz .seg span:last-child{border-right:0}
+.rz .seg .on{background:#F3F6F4;color:#10291F;box-shadow:inset 0 -2px 0 #10291F}
+.rz .btn{background:#10291F;color:#F1E9D8;border-radius:99px;padding:9px 18px;font-size:14px;font-weight:600}
+.rz .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.rz .day{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #E6EAE7}
+.rz .day .n{font-size:11px;font-weight:600;color:#3E5248;background:#F1F3F2;border-radius:99px;padding:1px 8px}
+.rz .card{border:1px solid #E6EAE7;border-radius:12px;padding:11px 12px;margin-bottom:9px;font-size:13px;line-height:1.45;position:relative}
+.rz .card.out{box-shadow:inset 3px 0 0 #10291F}
+.rz .card.back{box-shadow:inset 3px 0 0 #E2A52C}
+.rz .kind{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
+.rz .kind.out svg{color:#10291F}.rz .kind.back svg{color:#C98A12}
+.rz .who{font-weight:600;margin-top:5px;font-size:14px}
+.rz .meta{color:#3E5248;display:flex;align-items:center;gap:5px}
+.rz .money{margin-top:7px;display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:#3E5248}
+.rz .money b{font-size:14.5px;font-weight:800;color:#10291F}
+.rz .money .ok{color:#1E5A3A;font-weight:700;font-size:13px;display:flex;align-items:center;gap:4px}
+.rz .empty{border:1px dashed #D9DFDB;border-radius:12px;padding:16px 12px;font-size:13px;color:#8A978F;text-align:center}
+.rz .st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:1px 8px 1px 7px;border-radius:99px;border:1px solid;white-space:nowrap}
+.rz .st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.rz .st.hold{color:#8A5A00;background:#FDF4DE;border-color:#F1D59A}
+.rz .st.conf{color:#1E5A3A;background:#E9F3ED;border-color:#BFD9C9}
+.rz .st.deliv{color:#22557A;background:#EAF1F8;border-color:#BED2E4}
+.rz .st.ret{color:#55615B;background:#F2F4F3;border-color:#D8DDDA}
+.rz .st.canc{color:#9A3A2A;background:#FBEDE9;border-color:#EFC7BD}
+.rz .top{display:flex;justify-content:space-between;align-items:center}
+.rz table{width:100%;border-collapse:collapse;font-size:13.5px}
+.rz th{text-align:left;font-size:11.5px;font-weight:600;color:#3E5248;padding:9px 10px;border-bottom:1px solid #E6EAE7;white-space:nowrap}
+.rz td{padding:11px 10px;border-bottom:1px solid #F0F2F1;vertical-align:top}
+.rz td.r,.rz th.r{text-align:right}
+.rz .wa{color:#3E5248;font-size:12.5px}
+.rz .legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+</style>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M17 7 7 17M17 17H7V7"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<h2>Versión 2: menú a la izquierda, fuente de la app, sin emojis</h2>
+<p class="subtitle">Fuente Bricolage Grotesque (la de hoy), fondo blanco único e íconos de línea. Cada estado tiene su propio color, en una píldora fina con un punto. Muestro dos formas de marcar la sección activa del menú: la <b>1</b> en la Hoja y la <b>2</b> en Reservas. Elegí cuál te gusta.</p>
+
+<div class="options">
+  <div class="option" data-choice="menu-1" onclick="toggleSelect(this)"><div class="letter">1</div><div class="content"><h3>Pestaña</h3><p>La sección activa se "abre" hacia el contenido, como la pestaña de una carpeta.</p></div></div>
+  <div class="option" data-choice="menu-2" onclick="toggleSelect(this)"><div class="letter">2</div><div class="content"><h3>Línea mostaza</h3><p>Una línea fina a la izquierda, el ícono en mostaza y el texto encendido. Más sobria.</p></div></div>
+</div>
+
+<div class="mockup" style="margin-top:20px">
+  <div class="mockup-header">Hoja · menú 1 (pestaña)</div>
+  <div class="mockup-body" style="padding:0">
+    <div class="rz tab">
+      <aside>
+        <div class="biz"><b>Demo Alquileres</b><span>Rentals</span></div>
+        <div class="grp">Operación</div>
+        <div class="it on"><svg class="ic"><use href="#i-sheet"/></svg>Hoja</div>
+        <div class="it"><svg class="ic"><use href="#i-cal"/></svg>Reservas</div>
+        <div class="it"><svg class="ic"><use href="#i-search"/></svg>Disponibilidad</div>
+        <div class="grp">Catálogo</div>
+        <div class="it"><svg class="ic"><use href="#i-box"/></svg>Artículos</div>
+        <div class="it"><svg class="ic"><use href="#i-users"/></svg>Clientes</div>
+        <div class="foot"><svg class="ic"><use href="#i-user"/></svg>Dueña Demo</div>
+      </aside>
+      <main>
+        <h1>Hoja del fin de semana</h1>
+        <div class="sub">Lo que sale y lo que vuelve · vie 4 → lun 7 dic · 7 movimientos</div>
+        <div class="bar">
+          <div class="f">Período<div class="ctl"><svg class="ic"><use href="#i-cal"/></svg>vie 4 dic — lun 7 dic</div></div>
+          <div class="f">Tipo<div class="seg"><span class="on">Todo</span><span><svg class="ic"><use href="#i-out"/></svg>Entregas</span><span><svg class="ic"><use href="#i-back"/></svg>Retiros</span><span>Atrasados</span></div></div>
+          <div class="f">Estado<div class="ctl">Todos ▾</div></div>
+          <div class="f" style="flex:1;min-width:150px">Cliente<div class="ctl ph"><svg class="ic"><use href="#i-search"/></svg>Nombre o WhatsApp</div></div>
+        </div>
+        <div class="cols">
+          <section><div class="day">Viernes 4 <span class="n">0</span></div><div class="empty">Sin entregas ni retiros</div></section>
+          <section><div class="day">Sábado 5 <span class="n">3</span></div>
+            <div class="card out"><div class="top"><div class="kind out"><svg class="ic"><use href="#i-out"/></svg>Entrega 08:00</div><span class="st deliv">Entregada</span></div><div class="who">Marcos Ríos</div><div class="meta"><svg class="ic" style="width:13px;height:13px"><use href="#i-pin"/></svg>Calle 9 de Julio 450</div><div class="meta">Gazebo × 2 · Silla × 20</div><div class="money">A cobrar<b>$ 80.000</b></div></div>
+            <div class="card out"><div class="top"><div class="kind out"><svg class="ic"><use href="#i-out"/></svg>Entrega 10:00</div><span class="st conf">Confirmada</span></div><div class="who">Lucía Benítez</div><div class="meta"><svg class="ic" style="width:13px;height:13px"><use href="#i-pin"/></svg>Av. Costanera 1200</div><div class="money">A cobrar<b>$ 159.000</b></div></div>
+            <div class="card back"><div class="top"><div class="kind back"><svg class="ic"><use href="#i-back"/></svg>Retiro 20:00</div><span class="st deliv">Entregada</span></div><div class="who">Marcos Ríos</div></div>
+          </section>
+          <section><div class="day">Domingo 6 <span class="n">2</span></div>
+            <div class="card out"><div class="top"><div class="kind out"><svg class="ic"><use href="#i-out"/></svg>Entrega 09:00</div><span class="st hold">Bloqueo</span></div><div class="who">Salón Los Robles</div><div class="meta">Copa × 200 · Inflable × 1</div><div class="money">A cobrar<b>$ 115.000</b></div></div>
+            <div class="card back"><div class="top"><div class="kind back"><svg class="ic"><use href="#i-back"/></svg>Retiro 23:00</div><span class="st hold">Bloqueo</span></div><div class="who">Salón Los Robles</div></div>
+          </section>
+          <section><div class="day">Lunes 7 <span class="n">2</span></div>
+            <div class="card out"><div class="top"><div class="kind out"><svg class="ic"><use href="#i-out"/></svg>Entrega 08:00</div><span class="st conf">Confirmada</span></div><div class="who">Colegio San José</div><div class="money"><span></span><span class="ok"><svg class="ic" style="width:14px;height:14px"><use href="#i-check"/></svg>Saldado</span></div></div>
+            <div class="card back"><div class="top"><div class="kind back"><svg class="ic"><use href="#i-back"/></svg>Retiro 18:00</div><span class="st conf">Confirmada</span></div><div class="who">Lucía Benítez</div></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<div class="mockup" style="margin-top:24px">
+  <div class="mockup-header">Reservas · menú 2 (línea mostaza) · tabla sin emojis</div>
+  <div class="mockup-body" style="padding:0">
+    <div class="rz line" style="height:520px">
+      <aside>
+        <div class="biz"><b>Demo Alquileres</b><span>Rentals</span></div>
+        <div class="grp">Operación</div>
+        <div class="it"><svg class="ic"><use href="#i-sheet"/></svg>Hoja</div>
+        <div class="it on"><svg class="ic"><use href="#i-cal"/></svg>Reservas</div>
+        <div class="it"><svg class="ic"><use href="#i-search"/></svg>Disponibilidad</div>
+        <div class="grp">Catálogo</div>
+        <div class="it"><svg class="ic"><use href="#i-box"/></svg>Artículos</div>
+        <div class="it"><svg class="ic"><use href="#i-users"/></svg>Clientes</div>
+        <div class="foot"><svg class="ic"><use href="#i-user"/></svg>Dueña Demo</div>
+      </aside>
+      <main>
+        <div class="top"><div><h1>Reservas</h1><div class="sub">Desde hoy · 4 reservas</div></div><div class="btn" style="display:flex;align-items:center;gap:6px"><svg class="ic"><use href="#i-plus"/></svg>Nueva reserva</div></div>
+        <div class="bar">
+          <div class="f">Estado<div class="ctl">Todas ▾</div></div>
+          <div class="f">Mostrar<div class="seg"><span class="on">Desde hoy</span><span>Todas</span></div></div>
+          <div class="f" style="flex:1;min-width:150px">Cliente<div class="ctl ph"><svg class="ic"><use href="#i-search"/></svg>Nombre o WhatsApp</div></div>
+        </div>
+        <table>
+          <thead><tr><th>Cliente</th><th>Sale</th><th>Vuelve</th><th>Artículos</th><th>Estado</th><th class="r">Total</th><th class="r">Saldo</th></tr></thead>
+          <tbody>
+            <tr><td><b>Marcos Ríos</b><div class="wa">3624 111222</div></td><td>sáb 5 dic · 08:00</td><td>sáb 5 dic · 20:00</td><td>Gazebo × 2 · Silla × 20</td><td><span class="st deliv">Entregada</span></td><td class="r">$ 80.000</td><td class="r"><b>$ 80.000</b></td></tr>
+            <tr><td><b>Lucía Benítez</b><div class="wa">3794 555000</div></td><td>sáb 5 dic · 10:00</td><td>lun 7 dic · 18:00</td><td>Silla × 80 · Mesa × 8 · Mantel × 8</td><td><span class="st conf">Confirmada</span></td><td class="r">$ 219.000</td><td class="r"><b>$ 159.000</b></td></tr>
+            <tr><td><b>Salón Los Robles</b><div class="wa">3794 222333</div></td><td>dom 6 dic · 09:00</td><td>dom 6 dic · 23:00</td><td>Copa × 200 · Inflable × 1</td><td><span class="st hold">Bloqueo</span></td><td class="r">$ 115.000</td><td class="r"><b>$ 115.000</b></td></tr>
+            <tr><td><b>Colegio San José</b><div class="wa">3794 777888</div></td><td>lun 7 dic · 08:00</td><td>mar 8 dic · 19:00</td><td>Gazebo × 4 · Silla × 100</td><td><span class="st conf">Confirmada</span></td><td class="r">$ 250.000</td><td class="r" style="color:#1E5A3A;font-weight:700">Saldado</td></tr>
+          </tbody>
+        </table>
+        <div class="legend"><span class="st hold">Bloqueo</span><span class="st conf">Confirmada</span><span class="st deliv">Entregada</span><span class="st ret">Devuelta</span><span class="st canc">Cancelada</span></div>
+      </main>
+    </div>
+  </div>
+</div>
