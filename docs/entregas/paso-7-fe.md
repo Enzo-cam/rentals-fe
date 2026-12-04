@@ -24,7 +24,8 @@ decisiones del dueño de abajo, y todavía no se escribió código.
    - **El Reparto, al iniciar sesión, entra a la hoja.** Dueño y Encargado siguen entrando a Artículos.
 3. **Qué muestra cada entrega o retiro, igual para todos los roles:**
    - la hora, el cliente con link `wa.me`, la dirección, los artículos con su cantidad y la nota;
-   - **"Saldo a cobrar $ …" si `balanceDueCents > 0`, y "Saldado" si es 0**;
+   - **"Saldo a cobrar $ …" si `balanceDueCents > 0`, "Saldado" si es 0, y "A favor del cliente $ …" si es
+     negativo** (la seña supera el total; el monto va en positivo). Esto último lo decidió el dueño el 2026-12-04;
    - el estado.
 
    No hay precios por línea.
@@ -51,17 +52,12 @@ decisiones del dueño de abajo, y todavía no se escribió código.
 - **API falsa:** los atrasados ignoran el reloj del servidor, porque los fixtures son de 2030. El borde "retiro antes
   de `from` con el día sin terminar" lo prueba solo el back.
 
-## Pendiente de decidir (dueño)
+## Saldo negativo (dueño, 2026-12-04)
 
-- **Saldo negativo**, cuando la seña supera el total (`GLOSSARY.md` de rentals-be: "es negativo si la seña supera el
-  total"). La decisión 3 no lo cubre. Opciones:
-  - A: "Saldado".
-  - B: un texto propio, por ejemplo "A favor del cliente $ 1.500".
-  - C: como en la lista de reservas, "Saldo -$ 1.500".
-
-  Mientras no se decida, el plan usa C, sin AC propio.
-
-  Ojo: `formatCents` con un negativo que tiene centavos da "-$ 1.501,-50" (`src/lib/format/money.ts:21-25`).
+Cuando la seña supera el total, el saldo es negativo (`GLOSSARY.md` de rentals-be). La fila dice "A favor del cliente
+$ 1.500": quien entrega tiene que saber que hay plata para devolver, y no intentar cobrar. El monto se formatea en
+positivo (`formatCents(-balanceDueCents)`). Además, así se evita que `formatCents` dé "-$ 1.501,-50" con un negativo
+que tiene centavos (`src/lib/format/money.ts:21-25`).
 
 ## Criterios de aceptación (propuestos)
 
@@ -105,6 +101,8 @@ decisiones del dueño de abajo, y todavía no se escribió código.
 - **AC-6 — Saldado y devuelta.** En el rango de abril, "Asociación de Eventos y Fiestas Infantiles del Noreste
   Argentino" sale en vie 5 "Entregas" (09:00) y en sáb 6 "Retiros" (17:00). Las dos filas dicen "Devuelta" y
   "Saldado", y ninguna "$ 0". Toda fila con saldo > 0 dice "Saldo a cobrar $ …".
+- **AC-6b — Saldo a favor del cliente.** Con un override de `GET /weekend-sheet` donde una reserva trae
+  `balanceDueCents: -150000`, su fila dice "A favor del cliente $ 1.500", y no "Saldo a cobrar", "Saldado" ni "-$".
 - **AC-7 — Cambiar el período.** Desde 2030-04-05, Hasta 2030-04-08 y "Consultar":
   - la URL pasa a `/hoja?from=2030-04-05&to=2030-04-08`, sale ese GET y se ve AC-5a;
   - al recargar, Desde y Hasta se conservan.
