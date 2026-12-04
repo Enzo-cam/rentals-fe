@@ -27,7 +27,7 @@ test("Ana signs in and lands on /cuenta", async ({ page }) => {
   await page.waitForURL("**/articulos");
 });
 
-/** AC-F12 and AC-F13 */
+/** AC-F14 */
 test("Beto, who is crew, signs in and lands on the sheet; Marta lands on the items", async ({
   page,
   context,
