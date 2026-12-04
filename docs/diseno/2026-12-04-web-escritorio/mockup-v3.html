@@ -1,0 +1,153 @@
+<style>
+@font-face{font-family:"Bricolage";src:url("/files/bricolage.woff2") format("woff2");font-weight:400 800;font-display:swap}
+.rz{font-family:"Bricolage",system-ui,sans-serif;color:#10291F;background:#fff;display:flex;border-radius:0 0 10px 10px;overflow:hidden;font-variant-numeric:tabular-nums;text-align:left}
+.rz svg.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.rz aside{width:208px;background:#10291F;color:#F1E9D8;padding:20px 0 16px;display:flex;flex-direction:column;flex:none}
+.rz .biz{padding:0 20px 18px}
+.rz .biz b{display:block;font-size:17px;font-weight:700;letter-spacing:-.02em}
+.rz .biz span{font-size:12px;opacity:.6}
+.rz .grp{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.45;padding:14px 20px 6px}
+.rz .it{display:flex;align-items:center;gap:10px;padding:10px 20px;font-size:14px;opacity:.78}
+/* Activo: el fondo mostaza crece hacia la derecha, hasta el final, y termina en el borde mostaza */
+.rz .it.on{opacity:1;font-weight:700;color:#fff;background:linear-gradient(90deg,rgba(242,179,61,0) 0%,rgba(242,179,61,.07) 45%,rgba(242,179,61,.26) 100%);box-shadow:inset -3px 0 0 #F2B33D}
+.rz .it.on svg{color:#F2B33D}
+.rz .foot{margin-top:auto;padding:12px 20px 0;border-top:1px solid #ffffff1a;font-size:12.5px;opacity:.7;display:flex;align-items:center;gap:8px}
+.rz main{flex:1;padding:24px 28px;overflow:hidden;min-width:0}
+.rz h1{font-size:26px;font-weight:600;letter-spacing:-.03em;margin:0;line-height:1.1}
+.rz .sub{font-size:13.5px;color:#3E5248;margin-top:4px}
+.rz .bar{display:flex;gap:10px;align-items:flex-end;margin:18px 0 20px;flex-wrap:wrap}
+.rz .f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:#3E5248}
+.rz .f .ctl{display:flex;align-items:center;gap:8px;border:1px solid #D9DFDB;border-radius:9px;padding:8px 12px;font-size:14px;font-weight:500;color:#10291F;background:#fff}
+.rz .f .ctl.ph{color:#8A978F;font-weight:400}
+.rz .seg{display:flex;border:1px solid #D9DFDB;border-radius:9px;overflow:hidden;font-size:13.5px;font-weight:600;color:#10291F}
+.rz .seg span{padding:8px 12px;display:flex;align-items:center;gap:6px;border-right:1px solid #D9DFDB}
+.rz .seg span:last-child{border-right:0}
+.rz .seg .on{background:#10291F;color:#F1E9D8}
+.rz .btn{background:#10291F;color:#F1E9D8;border-radius:99px;padding:9px 18px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.rz .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rz .st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:1px 8px 1px 7px;border-radius:99px;border:1px solid;white-space:nowrap}
+.rz .st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.rz .st.hold{color:#8A5A00;background:#FDF4DE;border-color:#F1D59A}
+.rz .st.conf{color:#1E5A3A;background:#E9F3ED;border-color:#BFD9C9}
+.rz .st.deliv{color:#22557A;background:#EAF1F8;border-color:#BED2E4}
+.rz .st.ret{color:#55615B;background:#F2F4F3;border-color:#D8DDDA}
+.rz .st.canc{color:#9A3A2A;background:#FBEDE9;border-color:#EFC7BD}
+/* Tarjetas de la hoja: claras y oscuras */
+.cardz{font-family:"Bricolage",system-ui,sans-serif;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:18px;background:#fff;text-align:left}
+.cardz .day{font-size:12.5px;font-weight:700;color:#10291F;display:flex;gap:8px;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #E6EAE7}
+.cardz .n{font-size:11px;font-weight:600;color:#3E5248;background:#F1F3F2;border-radius:99px;padding:1px 8px}
+.cardz .card{border-radius:12px;padding:11px 12px;margin-bottom:9px;font-size:13px;line-height:1.45}
+.cardz svg.ic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cardz .kind{display:flex;align-items:center;gap:6px;font-weight:700}
+.cardz .who{font-weight:600;margin-top:5px;font-size:14px}
+.cardz .money{margin-top:7px;display:flex;justify-content:space-between;align-items:baseline;font-size:12px}
+.cardz .money b{font-size:14.5px;font-weight:800}
+.cardz .light .card{background:#fff;border:1px solid #E6EAE7;color:#10291F}
+.cardz .light .out{box-shadow:inset 3px 0 0 #10291F}.cardz .light .back{box-shadow:inset 3px 0 0 #E2A52C}
+.cardz .light .meta,.cardz .light .money{color:#3E5248}.cardz .light .money b{color:#10291F}
+.cardz .light .back .kind svg{color:#C98A12}
+.cardz .dark .card{background:#10291F;color:#F1E9D8;border:1px solid #10291F}
+.cardz .dark .out{box-shadow:inset 3px 0 0 #F1E9D8}.cardz .dark .back{box-shadow:inset 3px 0 0 #F2B33D}
+.cardz .dark .meta,.cardz .dark .money{color:#B9C4BB}.cardz .dark .money b{color:#fff}
+.cardz .dark .back .kind svg{color:#F2B33D}
+.cardz .st{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:0 7px;border-radius:99px;border:1px solid}
+.cardz .st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.cardz .st.hold{color:#8A5A00;background:#FDF4DE;border-color:#F1D59A}
+.cardz .st.conf{color:#1E5A3A;background:#E9F3ED;border-color:#BFD9C9}
+.cardz .st.deliv{color:#22557A;background:#EAF1F8;border-color:#BED2E4}
+.cardz .top{display:flex;justify-content:space-between;align-items:center}
+/* Calendario de reservas */
+.rz .cal{display:grid;grid-template-columns:150px repeat(7,1fr);border:1px solid #E6EAE7;border-radius:12px;overflow:hidden;font-size:12.5px}
+.rz .cal .h{background:#F7F8F7;font-weight:700;padding:8px 10px;border-bottom:1px solid #E6EAE7;border-left:1px solid #EEF1EF}
+.rz .cal .h.today{color:#10291F;box-shadow:inset 0 -2px 0 #F2B33D}
+.rz .cal .h small{display:block;font-weight:500;color:#3E5248}
+.rz .cal .name{padding:10px;border-top:1px solid #EEF1EF;font-weight:600;font-size:13px}
+.rz .cal .name small{display:block;font-weight:400;color:#3E5248;font-size:11.5px}
+.rz .cal .lane{grid-column:2 / span 7;display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid #EEF1EF;padding:8px 0;background:linear-gradient(90deg,#EEF1EF 1px,transparent 1px) 0 0/calc(100%/7) 100%}
+.rz .cal .bar{margin:0 4px;border-radius:8px;padding:6px 10px;font-weight:600;display:flex;justify-content:space-between;align-items:center;border:1px solid;font-size:12px}
+.rz .cal .bar.hold{color:#8A5A00;background:#FDF4DE;border-color:#F1D59A}
+.rz .cal .bar.conf{color:#1E5A3A;background:#E9F3ED;border-color:#BFD9C9}
+.rz .cal .bar.deliv{color:#22557A;background:#EAF1F8;border-color:#BED2E4}
+</style>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="j-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></symbol>
+  <symbol id="j-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="j-cal" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="j-sheet" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol>
+  <symbol id="j-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="j-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="j-out" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+  <symbol id="j-back" viewBox="0 0 24 24"><path d="M17 7 7 17M17 17H7V7"/></symbol>
+  <symbol id="j-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="j-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+</svg>
+
+<h2>Versión 3</h2>
+<p class="subtitle">Menú con la línea mostaza a la <b>derecha</b>, y el fondo de la sección activa crece hasta el final y se apaga hacia la izquierda. Reservas con dos vistas, Lista y Calendario. Abajo, las tarjetas de la Hoja en claro y en oscuro, para que elijas.</p>
+
+<div class="mockup" style="margin-top:16px">
+  <div class="mockup-header">Reservas · vista Calendario (la vista Lista es la tabla de la versión 2, con el mismo selector)</div>
+  <div class="mockup-body" style="padding:0">
+    <div class="rz" style="height:560px">
+      <aside>
+        <div class="biz"><b>Demo Alquileres</b><span>Rentals</span></div>
+        <div class="grp">Operación</div>
+        <div class="it"><svg class="ic"><use href="#j-sheet"/></svg>Hoja</div>
+        <div class="it on"><svg class="ic"><use href="#j-cal"/></svg>Reservas</div>
+        <div class="it"><svg class="ic"><use href="#j-search"/></svg>Disponibilidad</div>
+        <div class="grp">Catálogo</div>
+        <div class="it"><svg class="ic"><use href="#j-box"/></svg>Artículos</div>
+        <div class="it"><svg class="ic"><use href="#j-users"/></svg>Clientes</div>
+        <div class="foot"><svg class="ic"><use href="#j-user"/></svg>Dueña Demo</div>
+      </aside>
+      <main>
+        <div class="top"><div><h1>Reservas</h1><div class="sub">Semana del vie 4 al jue 10 dic · 4 reservas</div></div><div class="btn"><svg class="ic"><use href="#j-plus"/></svg>Nueva reserva</div></div>
+        <div class="bar">
+          <div class="f">Vista<div class="seg"><span><svg class="ic"><use href="#j-list"/></svg>Lista</span><span class="on"><svg class="ic"><use href="#j-cal"/></svg>Calendario</span></div></div>
+          <div class="f">Semana<div class="ctl">‹ &nbsp;vie 4 — jue 10 dic&nbsp; ›</div></div>
+          <div class="f">Estado<div class="ctl">Todas ▾</div></div>
+          <div class="f" style="flex:1;min-width:150px">Cliente<div class="ctl ph"><svg class="ic"><use href="#j-search"/></svg>Nombre o WhatsApp</div></div>
+        </div>
+        <div class="cal">
+          <div class="h">Reserva</div>
+          <div class="h today">Vie 4<small>hoy</small></div><div class="h">Sáb 5</div><div class="h">Dom 6</div><div class="h">Lun 7</div><div class="h">Mar 8</div><div class="h">Mié 9</div><div class="h">Jue 10</div>
+          <div class="name">Marcos Ríos<small>Gazebo × 2 · Silla × 20</small></div>
+          <div class="lane"><div class="bar deliv" style="grid-column:2 / span 1">08:00 → 20:00</div></div>
+          <div class="name">Lucía Benítez<small>Silla × 80 · Mesa × 8</small></div>
+          <div class="lane"><div class="bar conf" style="grid-column:2 / span 3">sáb 10:00 <span>→ lun 18:00</span></div></div>
+          <div class="name">Salón Los Robles<small>Copa × 200 · Inflable</small></div>
+          <div class="lane"><div class="bar hold" style="grid-column:3 / span 1">09:00 → 23:00</div></div>
+          <div class="name">Colegio San José<small>Gazebo × 4 · Silla × 100</small></div>
+          <div class="lane"><div class="bar conf" style="grid-column:4 / span 2">lun 08:00 <span>→ mar 19:00</span></div></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px"><span class="st hold">Bloqueo</span><span class="st conf">Confirmada</span><span class="st deliv">Entregada</span><span class="st ret">Devuelta</span><span class="st canc">Cancelada</span></div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top:26px">Tarjetas de la Hoja: ¿claras u oscuras?</h3>
+<p class="subtitle">Los filtros (período, tipo, estado, cliente) siguen con letra oscura sobre blanco, en los dos casos.</p>
+<div class="options">
+  <div class="option" data-choice="cards-claras" onclick="toggleSelect(this)"><div class="letter">C</div><div class="content"><h3>Claras</h3><p>Blancas con borde fino, y una franja de color según salga o vuelva.</p></div></div>
+  <div class="option" data-choice="cards-oscuras" onclick="toggleSelect(this)"><div class="letter">O</div><div class="content"><h3>Oscuras</h3><p>Fondo bosque con letra clara. Se destacan mucho sobre el fondo blanco.</p></div></div>
+</div>
+<div class="split" style="margin-top:12px">
+  <div class="mockup"><div class="mockup-header">C · Claras</div><div class="mockup-body" style="padding:0">
+    <div class="cardz"><section class="light" style="grid-column:1 / span 2;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div><div class="day">Sábado 5 <span class="n">3</span></div>
+        <div class="card out"><div class="top"><div class="kind"><svg class="ic"><use href="#j-out"/></svg>Entrega 10:00</div><span class="st conf">Confirmada</span></div><div class="who">Lucía Benítez</div><div class="meta">Av. Costanera 1200</div><div class="money">A cobrar<b>$ 159.000</b></div></div>
+        <div class="card back"><div class="top"><div class="kind"><svg class="ic"><use href="#j-back"/></svg>Retiro 20:00</div><span class="st deliv">Entregada</span></div><div class="who">Marcos Ríos</div></div></div>
+      <div><div class="day">Domingo 6 <span class="n">2</span></div>
+        <div class="card out"><div class="top"><div class="kind"><svg class="ic"><use href="#j-out"/></svg>Entrega 09:00</div><span class="st hold">Bloqueo</span></div><div class="who">Salón Los Robles</div><div class="meta">Copa × 200 · Inflable × 1</div><div class="money">A cobrar<b>$ 115.000</b></div></div></div>
+    </section></div></div></div>
+  <div class="mockup"><div class="mockup-header">O · Oscuras</div><div class="mockup-body" style="padding:0">
+    <div class="cardz"><section class="dark" style="grid-column:1 / span 2;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div><div class="day">Sábado 5 <span class="n">3</span></div>
+        <div class="card out"><div class="top"><div class="kind"><svg class="ic"><use href="#j-out"/></svg>Entrega 10:00</div><span class="st conf">Confirmada</span></div><div class="who">Lucía Benítez</div><div class="meta">Av. Costanera 1200</div><div class="money">A cobrar<b>$ 159.000</b></div></div>
+        <div class="card back"><div class="top"><div class="kind"><svg class="ic"><use href="#j-back"/></svg>Retiro 20:00</div><span class="st deliv">Entregada</span></div><div class="who">Marcos Ríos</div></div></div>
+      <div><div class="day">Domingo 6 <span class="n">2</span></div>
+        <div class="card out"><div class="top"><div class="kind"><svg class="ic"><use href="#j-out"/></svg>Entrega 09:00</div><span class="st hold">Bloqueo</span></div><div class="who">Salón Los Robles</div><div class="meta">Copa × 200 · Inflable × 1</div><div class="money">A cobrar<b>$ 115.000</b></div></div></div>
+    </section></div></div></div>
+</div>
