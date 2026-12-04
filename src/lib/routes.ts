@@ -16,6 +16,3 @@ export const ROUTES = {
   editBooking: (id: string) => `/reservas/${id}/editar`,
   weekendSheet: "/hoja",
 } as const;
-
-/** The screen a user lands on after signing in with a business selected. */
-export const AFTER_SIGN_IN_PATH = ROUTES.items;
