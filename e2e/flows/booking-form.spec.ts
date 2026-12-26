@@ -1031,6 +1031,7 @@ test("Ana and Marta see Editar as a link with a border, not as a button", async 
   expect(await main(page).getByRole("button").allInnerTexts()).toEqual([
     "Entregar",
     "Cancelar reserva",
+    "Enviar por WhatsApp",
   ]);
 
   await signInThroughProxy(page, USERS.marta.email, USERS.marta.password);

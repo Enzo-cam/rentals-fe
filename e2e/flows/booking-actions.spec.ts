@@ -35,8 +35,10 @@ async function signInAsAna(page: Page) {
   await signInThroughProxy(page, USERS.ana.email, USERS.ana.password);
 }
 
+/** The buttons that change the status: the one that sends the quote is not an action (booking-quote.spec.ts). */
 async function buttonsOf(page: Page) {
-  return main(page).getByRole("button").allInnerTexts();
+  const texts = await main(page).getByRole("button").allInnerTexts();
+  return texts.filter((text) => text !== "Enviar por WhatsApp");
 }
 
 function meOf(role: "owner" | "manager" | "crew", readOnly: boolean) {

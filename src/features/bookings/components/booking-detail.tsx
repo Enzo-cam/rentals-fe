@@ -12,11 +12,13 @@ import { ROUTES } from "@/lib/routes";
 
 import { bookingEditOf } from "../api/edit";
 import { isBookingMissing } from "../api/failures";
+import { eventTextOf } from "../api/quote";
 import { useBooking } from "../hooks/use-booking";
 import { useBookingAccess } from "../hooks/use-booking-access";
 import type { Booking } from "../types";
 import { BookingActions } from "./booking-actions";
 import { BookingStatusBadge } from "./booking-status-badge";
+import { QuoteSend } from "./quote-send";
 import { BOOKING_DETAIL_TEXTS, BOOKINGS_TEXTS } from "./texts";
 
 function Field({ label, value }: { label: string; value: string }) {
@@ -26,19 +28,6 @@ function Field({ label, value }: { label: string; value: string }) {
       <dd className="break-words">{value}</dd>
     </div>
   );
-}
-
-/**
- * The day of the party and its occasion, in one text and with whichever of the two the booking has. Every role gets
- * both, the crew included.
- * AC-14 (rentals-be#29)
- */
-function eventTextOf(booking: Booking): string | null {
-  const parts = [
-    booking.eventDate === null ? null : formatCalendarDate(booking.eventDate),
-    booking.occasion,
-  ].filter((part) => part !== null);
-  return parts.length === 0 ? null : parts.join(" · ");
 }
 
 /**
@@ -158,6 +147,11 @@ export function BookingDetail({ id }: { id: string }) {
     <div className="flex flex-col gap-4">
       {booking.data && <BookingBody booking={booking.data} />}
       {booking.data && <BookingActions booking={booking.data} />}
+      {booking.data &&
+        "totalCents" in booking.data &&
+        booking.data.status !== "cancelled" && (
+          <QuoteSend booking={booking.data} />
+        )}
       {booking.data &&
         access.canManage &&
         bookingEditOf(booking.data.status) !== null && (

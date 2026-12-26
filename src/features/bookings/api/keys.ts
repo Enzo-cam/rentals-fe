@@ -1,4 +1,4 @@
-import type { BookingFilters } from "../types";
+import type { BookingFilters, Quote } from "../types";
 
 export const bookingKeys = {
   all: ["bookings"] as const,
@@ -9,4 +9,5 @@ export const bookingKeys = {
   update: (id: string) => [...bookingKeys.all, "update", id] as const,
   activeItems: (q: string | null) =>
     [...bookingKeys.all, "active-items", q] as const,
+  quotePdf: (quote: Quote) => [...bookingKeys.all, "quote-pdf", quote] as const,
 };
