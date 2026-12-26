@@ -200,7 +200,11 @@ Pedido del fundador, 2026-10-31. Lo ya escrito no se saca; vale para lo que se e
   todo, ni uno por archivo: la PR se tiene que poder seguir commit por commit.
 - Mensajes en inglés (ADR-0001 de `rentals-be`), con prefijo convencional: `feat`, `fix`, `refactor`, `test`,
   `chore`, `ci`, `docs`.
-- Nadie commitea, pushea ni abre una PR sin pedido explícito del humano.
+- Nadie commitea, pushea ni abre una PR sin pedido explícito del humano, salvo los agentes de Zippo: commitean en la
+  rama de la tarea y, si el validador aprobó el trabajo, el líder la sube y abre la PR sin preguntar. El merge y el
+  deploy son siempre del humano.
+- En la VPS de Zippo se corren solo los tests de lo que se toca; la suite completa la corre el CI.
+- Toda PR apunta a `main`. Si es apilada, se le cambia la base a `main` antes de mergearla.
 
 ## Agent skills
 
