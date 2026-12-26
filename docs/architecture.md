@@ -21,7 +21,6 @@ contra él. Apartarse requiere cambiarlo primero, en una PR propia con su motivo
 src/
 ├── app/                        rutas: composición y renderizado, nada más
 │   ├── (publico)/              landing y páginas indexables: Server Components, sin React Query
-│   ├── p/[token]/              link de presupuesto: Server Component, noindex, Open Graph
 │   ├── (app)/                  aplicación del negocio: islas de cliente con React Query
 │   │   └── (negocio)/          pantallas con negocio activo: layout con la barra de abajo (AppNavigation)
 │   ├── (admin)/                backoffice (paso 9)
@@ -82,7 +81,7 @@ features/bookings/
 
 | Lugar | Cómo | Por qué |
 |---|---|---|
-| `(publico)`, `p/[token]` | Server Component con `api/server.ts` | HTML completo para Google y WhatsApp |
+| `(publico)` | Server Component con `api/server.ts` | HTML completo para Google y WhatsApp |
 | `(app)` | React Query en el cliente, por el proxy `/api` | Interactivo, con caché, reintentos e invalidación |
 
 Un Server Component de un feature pide datos con una función de `features/<f>/api/` (no con hooks), como `getApiHealth`.
@@ -151,12 +150,11 @@ Reemplazos obligatorios ([react.dev, "You Might Not Need an Effect"](https://rea
 
 ## 8. SEO
 
-Detalle en la skill `seo-tecnico`. Mínimo obligatorio:
+Detalle en la skill `seo-tecnico`. El presupuesto no tiene página pública (decisión del dueño, 2026-12-26): es un PDF que
+se arma en el navegador desde la reserva. Mínimo obligatorio:
 
 - **Páginas públicas:** Server Component, `generateMetadata` con title, description y canonical; `sitemap.ts` y
   `robots.ts`; JSON-LD de negocio local en la landing.
-- **`p/[token]`:** `robots: noindex`, Open Graph completo (título, descripción, imagen) para la vista previa de
-  WhatsApp, `Referrer-Policy: no-referrer`, fuera del sitemap (INV-FE-03).
 - **`(app)`, `(admin)`, `(dev)/gallery`:** `noindex`, fuera del sitemap.
 - **Core Web Vitals en páginas públicas:** LCP < 2,5 s, INP < 200 ms, CLS < 0,1 (umbrales "buenos" de Google),
   medidos a 360 px de ancho.
@@ -165,7 +163,7 @@ Detalle en la skill `seo-tecnico`. Mínimo obligatorio:
 
 | Qué | Con qué | Dónde |
 |---|---|---|
-| Flujos de punta a punta (consultar, reservar, compartir el link, hoja del fin de semana) | Playwright, proyecto móvil a 360 px | `e2e/flows/` |
+| Flujos de punta a punta (consultar, reservar, mandar el presupuesto, hoja del fin de semana) | Playwright, proyecto móvil a 360 px | `e2e/flows/` |
 | Páginas: render y SEO (title, description, canonical, `noindex`, Open Graph, JSON-LD, status) | Playwright | `e2e/pages/` |
 | Componentes en aislamiento: estados vacío, cargando, error, solo lectura, por rol | Playwright `mount()` sobre stories (`*.story.tsx`) servidas por `app/(dev)/gallery` | Junto al componente |
 | Funciones puras (`lib/format`, keys, mapeos) | Vitest | Junto al archivo, `*.test.ts` |

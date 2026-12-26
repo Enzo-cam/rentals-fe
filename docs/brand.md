@@ -81,9 +81,14 @@ palabras de sistema ni promesas grandes.
 
 Los errores dicen qué pasó y qué hacer, sin culpar ni dar códigos.
 
-## Presupuesto por link
+## Presupuesto en PDF
 
-La pantalla pública del presupuesto (paso 6) sigue el modelo del press kit ("Aplicación digital"): el nombre del
-negocio y la marca arriba, "Presupuesto para {cliente}", la fecha y el motivo, una etiqueta mostaza con la
-disponibilidad ("Todo disponible"), las líneas en una tarjeta hueso 2, entrega y retiro, la seña, el **total en
-extrabold 34 px** y un botón píldora bosque de 60 px, "Confirmar por WhatsApp".
+El presupuesto se manda como un PDF por WhatsApp. No hay página pública del presupuesto: el dueño la descartó el
+2026-12-26 (rentals-be#36). El PDF (`src/features/bookings/api/quote-pdf.ts`) toma como modelo la "Aplicación digital"
+del press kit: la marca y el nombre del negocio arriba, "Presupuesto para {cliente}", la fecha y el motivo, las líneas
+en una tarjeta hueso 2, entrega y retiro, la seña y el **total en extrabold**. No lleva botón ni etiqueta de
+disponibilidad.
+
+- Página A4 blanca, para que se pueda imprimir.
+- Letra Helvetica, la estándar de los PDF, y no Bricolage: así no hay que embeber la fuente y el archivo pesa poco.
+- Los colores son los de la tabla de arriba, escritos en el archivo porque un PDF no tiene variables CSS.
