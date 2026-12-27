@@ -10,7 +10,7 @@ Los agentes corren **exactamente** estos comandos, desde la raíz del repo. Cada
 | Formato (solo medir) | `pnpm format:check` | Prettier en modo check; no revisa `*.md`, el cliente generado ni `components/ui` |
 | Reglas de imports | `pnpm depcruise` | dependency-cruiser con las reglas de `docs/architecture.md` §2 |
 | Un archivo de test unitario | `pnpm exec vitest run src/api/proxy-rules.test.ts` | Vitest, solo funciones puras |
-| Tests unitarios | `pnpm test:unit` | Vitest con 1 worker |
+| Tests unitarios | `pnpm test:unit` | Vitest con 2 workers |
 | Build | `pnpm build` | Verifica que las páginas públicas se rendericen en el servidor |
 | Valores sensibles en el cliente | `pnpm check:client-env` | Después de `pnpm build`. AC-9 / INV-FE-04 |
 | E2E (360 px) | `pnpm test:e2e` | Después de `pnpm build`. Levanta la API falsa (`127.0.0.1:4007`) y `next start` (`:3005`). Si otro proyecto ocupa esos puertos: `E2E_FRONT_PORT=… E2E_API_PORT=… pnpm test:e2e` |
@@ -41,7 +41,7 @@ Medido el 2026-10-21 sobre `feat/step-1b-skeleton` (Node 24.20, pnpm 11.25):
 ## Límites de recursos
 
 - Máquina: Intel Core Ultra 7 265KF, 20 núcleos, 15,7 GB de RAM. **El límite es la memoria libre.**
-- **Un worker** en Vitest (`maxWorkers: 1`) y en Playwright (`workers: 1`): la API falsa de E2E tiene estado global.
+- **Dos workers** en Vitest (`maxWorkers: 2`) y uno en Playwright (`workers: 1`): la API falsa de E2E tiene estado global.
 - `pnpm build`, `pnpm test:unit` y `pnpm test:e2e` siempre en secuencia, nunca a la vez.
 - Nunca dos procesos de test a la vez, ni tests y lint juntos.
 - **Nunca E2E mientras corren tests de `rentals-be`.** Antes de E2E, mirar la RAM libre:
