@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { FRONT_ORIGIN } from "../support/env";
 import { resetFakeApi } from "../support/fake-api-control";
 import { sessionCookie, signInThroughProxy } from "../support/session";
 
@@ -46,7 +47,7 @@ test("the fake API rejects a body, a media type and an Origin the real one rejec
     headers: Record<string, string> = { "content-type": "application/json" },
   ) =>
     request.post(url, {
-      headers: { origin: "http://localhost:3100", ...headers },
+      headers: { origin: FRONT_ORIGIN, ...headers },
       data,
     });
 

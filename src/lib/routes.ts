@@ -13,7 +13,6 @@ export const ROUTES = {
   bookings: "/reservas",
   newBooking: "/reservas/nueva",
   booking: (id: string) => `/reservas/${id}`,
+  editBooking: (id: string) => `/reservas/${id}/editar`,
+  weekendSheet: "/hoja",
 } as const;
-
-/** The screen a user lands on after signing in with a business selected. */
-export const AFTER_SIGN_IN_PATH = ROUTES.items;

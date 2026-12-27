@@ -34,7 +34,7 @@ Lo que hay hoy (la estructura objetivo completa está en `docs/architecture.md` 
 
 ```text
 src/
-├── proxy.ts                    guardia optimista de /cuenta, /elegir-negocio, /articulos, /clientes, /disponibilidad y /reservas (y lo que cuelga): sin cookie, 307 a /ingresar
+├── proxy.ts                    guardia optimista de /cuenta, /elegir-negocio, /articulos, /clientes, /disponibilidad, /reservas y /hoja (y lo que cuelga): sin cookie, 307 a /ingresar
 ├── app/
 │   ├── layout.tsx              <html lang="es-AR">, metadata base
 │   ├── (publico)/page.tsx      "/": estado de la API (Server Component, noindex)
@@ -48,8 +48,11 @@ src/
 │   │   ├── articulos/          lista y búsqueda; nuevo/, [id]/ (detalle), [id]/editar/ y cargar-lista/
 │   │   ├── clientes/           lista con búsqueda y "Ver más"; alta y edición en una hoja sobre la lista
 │   │   ├── disponibilidad/     período (desde, hasta) y búsqueda en la URL; qué hay libre por artículo
-│   │   └── reservas/           lista con el estado en la URL y "Ver más"; [id]/ (detalle, solo lectura); nueva/ (alta,
-│   │                           solo Dueño y Encargado)
+│   │   ├── hoja/               hoja del fin de semana: entregas, retiros y atrasados de hoy a hoy + 3, con filtros en la
+│   │   │                       URL y "Ver más"; el Reparto entra acá al iniciar sesión
+│   │   └── reservas/           lista desde hoy (con ?all=1, todas), con el estado en la URL, "Ver más" y la píldora "Nueva
+│   │                           reserva"; [id]/ (detalle con las acciones de estado y "Editar"); [id]/editar/ y nueva/
+│   │                           (edición y alta, solo Dueño y Encargado)
 │   └── api/[...path]/route.ts  proxy BFF (ADR-0001)
 ├── features/
 │   ├── availability/           disponibilidad: período y búsqueda en la URL, lista con "Ver más" (se importa solo por index.ts):
@@ -60,9 +63,9 @@ src/
 │   │   └── components/         pantalla, formulario del período, fila, textos
 │   ├── bookings/               reservas: lista con filtro de estado, detalle con las acciones de estado (confirmar, entregar, registrar la
 │   │   │                       vuelta y cancelar), BookingStatusBadge (estado en píldora) y BookingRefList (la lista de reservas que nombra un 409); se importa solo por index.ts
-│   │   ├── api/                keys, requests (lecturas, artículos activos, el alta y las 4 acciones con Idempotency-Key), filtro de estado de la URL, fallas (no existe, transición, stock y baja, y las del formulario bajo cada campo), bookingActionsOf (botones por estado y rol), acceso por rol y booking-body (schema de forma, cuerpo del alta, suma sugerida y atajos de la seña: la excepción de INV-FE-01)
-│   │   ├── hooks/              use-bookings (infinita) y use-booking, ambos con staleTime 0, use-booking-action y use-create-booking (useIdempotentMutation), use-active-items y use-booking-access
-│   │   └── components/         pantalla, filtro de estado, fila, detalle (lo que muestra depende de los campos que manda la API), BookingActions (la mutación vive acá y no en el diálogo), textos; el alta: NewBookingScreen (la mutación vive acá), BookingForm con sus líneas y su plata, los selectores de cliente y artículo (hojas hermanas del form) y la guardia BookingGate
+│   │   ├── api/                keys, requests (lecturas con `from` de hoy salvo all, artículos activos, el alta y las 4 acciones con Idempotency-Key, y la edición sin clave), filtros de la URL (estado y all), fallas (no existe, transición, stock y baja, y las del formulario bajo cada campo y los 409 de la edición), bookingActionsOf (botones por estado y rol), bookingEditOf (qué se edita en cada estado, edit.ts), acceso por rol y booking-body (schema de forma, cuerpo del alta, PATCH con solo lo cambiado, suma sugerida y atajos de la seña: la excepción de INV-FE-01)
+│   │   ├── hooks/              use-bookings (infinita) y use-booking, ambos con staleTime 0, use-booking-action y use-create-booking (useIdempotentMutation), use-update-booking, use-active-items y use-booking-access
+│   │   └── components/         pantalla (píldora "Nueva reserva", "Ver todas" y "Desde hoy"), filtro de estado, fila, detalle (lo que muestra depende de los campos que manda la API: Total, Evento y el link "Editar"), BookingActions (la mutación vive acá y no en el diálogo), textos; alta y edición con un solo BookingForm (sus líneas y su plata, con ramas por estado): NewBookingScreen y EditBookingScreen (la mutación vive en cada pantalla), los selectores de cliente y artículo (hojas hermanas del form) y la guardia BookingGate
 │   ├── customers/              clientes: lista, búsqueda, alta y edición en una hoja, que también usa el alta de reservas
 │   │                           (CustomerSheet con onSaved; se importa solo por index.ts):
 │   │   ├── api/                keys, requests, filtros de la URL, cuerpos de alta y edición, fallas (409 y 400) y acceso por rol
@@ -74,12 +77,18 @@ src/
 │   │   ├── hooks/              use-items, use-item, use-item-categories, use-create-item, use-update-item,
 │   │   │                       use-set-item-archived, use-item-import y use-item-access
 │   │   └── components/         pantallas, formulario, vista previa de la carga, textos y la guardia ManageGate
+│   ├── weekend-sheet/          hoja del fin de semana (se importa solo por index.ts):
+│   │   ├── api/                keys, requests (GET /weekend-sheet paginado), filtros de la URL (período, tipo, estado,
+│   │   │                       cliente) y sections (agrupa por día lo que llega, sin reordenar: INV-FE-01)
+│   │   ├── hooks/              use-weekend-sheet (infinita, staleTime 0) y use-today (el día de Argentina, solo en el cliente)
+│   │   └── components/         pantalla, formulario, fila (link al detalle y wa.me como hermanos) y textos
 │   └── session/                sesión de los usuarios de los negocios (se importa solo por index.ts):
-│       ├── api/                keys, requests (login, contraseña, negocios, /me, logout) y destino al entrar
+│       ├── api/                keys, requests (login, contraseña, negocios, /me, logout) y destino al entrar por rol
+│       │                       (landingPathOf: el Reparto a /hoja, el resto a /articulos)
 │       ├── hooks/              use-sign-in, use-define-password, use-my-businesses, use-select-business, use-me,
 │       │                       use-sign-out y la lectura del token del fragmento
 │       └── components/         formularios y pantallas, textos, SessionProviders (QueryClient del navegador) y
-│                           AppNavigation (la barra de abajo: Artículos, Clientes, Reservas, Cuenta; Reservas también marca /disponibilidad)
+│                           AppNavigation (la barra de abajo: Artículos, Clientes, Reservas, Hoja, Cuenta; Reservas también marca /disponibilidad)
 ├── api/
 │   ├── openapi.json            contrato copiado de rentals-be (openapi.source.json dice de qué commit)
 │   ├── schema.d.ts             tipos generados: no se editan
@@ -93,13 +102,16 @@ src/
 │   ├── bff-proxy.ts            el proxy: CSRF, límite de body, timeout, errores 5xx
 │   ├── proxy-rules.ts          reglas puras del proxy: listas de headers, CSRF, IP del cliente
 │   └── server-env.ts           lee API_URL, ORIGIN_SECRET y FRONT_ORIGIN
-├── components/ui/              shadcn/ui (card, button, input, label, alert-dialog, badge, select, sheet, textarea) con la forma de la marca, y BrandMark
+├── components/ui/              shadcn/ui (card, button, input, label, alert-dialog, badge, select, sheet, textarea) con la forma de la marca
+│                               (buttonVariants fusiona las clases con cn, para que un Link con forma de botón quede igual), y BrandMark
                                 (la marca como SVG, docs/brand.md)
-└── lib/                        routes.ts (rutas y destino al entrar); pages.ts (las entradas de las páginas de una
-                                lista, sin repetir); format/ (money, whole-number y date-time: único lugar que da
-                                formato y lee plata, enteros y fechas); effects/ llega con su primer uso
+└── lib/                        routes.ts (rutas); pages.ts (las entradas de las páginas de una lista, sin repetir);
+                                format/ (money, whole-number y date-time: único lugar que da formato y lee plata, enteros,
+                                fechas y días de calendario); whatsapp.ts (link wa.me con la clave de 10 dígitos);
+                                effects/ llega con su primer uso
 e2e/                            Playwright: flows/, pages/, proxy/ y support/ (API falsa local: fake-session-api,
-                                fake-items-api, fake-customers-api, fake-availability-api y fake-bookings-api, con sus fixtures)
+                                fake-items-api, fake-customers-api, fake-availability-api, fake-bookings-api y
+                                fake-weekend-sheet-api, con sus fixtures). Puertos 3005 y 4007 (support/env.ts)
 scripts/                        api-sync, api-check, check-client-env
 ```
 

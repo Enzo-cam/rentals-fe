@@ -84,7 +84,7 @@ test("Salir clears the session, and the next user never sees the previous one", 
   await overrideNext(request, { method: "GET", path: "/me", delayMs: 1500 });
   await fillSignIn(page, USERS.beto.email, USERS.beto.password);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await page.waitForURL("**/articulos");
+  await page.waitForURL("**/hoja");
   await page.getByRole("link", { name: "Cuenta", exact: true }).click();
   await page.waitForURL("**/cuenta");
   await expect(page.getByText("Ana", { exact: true })).toHaveCount(0);

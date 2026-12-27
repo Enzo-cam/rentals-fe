@@ -27,6 +27,23 @@ test("Ana signs in and lands on /cuenta", async ({ page }) => {
   await page.waitForURL("**/articulos");
 });
 
+/** AC-F14 */
+test("Beto, who is crew, signs in and lands on the sheet; Marta lands on the items", async ({
+  page,
+  context,
+}) => {
+  await openScreen(page, "/ingresar");
+  await fillSignIn(page, USERS.beto.email, USERS.beto.password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.waitForURL("**/hoja");
+
+  await context.clearCookies();
+  await openScreen(page, "/ingresar");
+  await fillSignIn(page, USERS.marta.email, USERS.marta.password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.waitForURL("**/articulos");
+});
+
 /** AC-13 */
 test("a wrong password shows the error, keeps what was typed and sets no cookie", async ({
   page,
@@ -98,7 +115,7 @@ test("a 502 shows the system is down, and trying again signs in", async ({
   await page.waitForURL("**/articulos");
 });
 
-/** AC-12 */
+/** AC-12, and the owner half of AC-F18: Juan picks "Dueño" and still lands on the items. */
 test("Juan, with two businesses, picks one and /cuenta shows it", async ({
   page,
   request,

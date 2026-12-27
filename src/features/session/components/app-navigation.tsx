@@ -2,6 +2,7 @@
 
 import {
   CalendarDays,
+  ClipboardList,
   Package,
   UserRound,
   Users,
@@ -44,6 +45,12 @@ const SECTIONS: Section[] = [
     icon: CalendarDays,
   },
   {
+    href: ROUTES.weekendSheet,
+    paths: [ROUTES.weekendSheet],
+    label: NAVIGATION_TEXTS.weekendSheet,
+    icon: ClipboardList,
+  },
+  {
     href: ROUTES.account,
     paths: [ROUTES.account],
     label: NAVIGATION_TEXTS.account,
@@ -61,7 +68,8 @@ function isCurrent(pathname: string, paths: string[]): boolean {
  * The sections of the app, fixed to the bottom of the screen where the thumb is. A section is current in each of its
  * `paths` and under them: Reservas also covers the availability, which is how a booking starts. The crew does not get
  * Clientes because the API answers 403 to them on the customers; until `GET /me` answers, it is shown. Whoever uses it
- * leaves room for it with `pb-16`, the height of the bar.
+ * leaves room for it with `pb-16`, the height of the bar. Five sections only fit centered at 360 px with `px-1` in the
+ * links and no gap: the text size is the brand's (`docs/brand.md`), so the width is gained in the padding.
  */
 export function AppNavigation() {
   const pathname = usePathname();
@@ -73,7 +81,7 @@ export function AppNavigation() {
       aria-label={NAVIGATION_TEXTS.label}
       className="fixed inset-x-0 bottom-0 z-10 h-16 border-t border-border bg-background"
     >
-      <ul className="mx-auto flex h-full max-w-md items-center gap-1 px-2">
+      <ul className="mx-auto flex h-full max-w-md items-center gap-0 px-2">
         {SECTIONS.filter((section) => !(isCrew && section.hiddenForCrew)).map(
           ({ href, paths, label, icon: Icon }) => {
             const current = isCurrent(pathname, paths);
@@ -82,7 +90,7 @@ export function AppNavigation() {
                 <Link
                   href={href}
                   aria-current={current ? "page" : undefined}
-                  className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1 text-sm ${
+                  className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-sm ${
                     current
                       ? "bg-secondary font-semibold text-secondary-foreground"
                       : "text-muted-foreground"

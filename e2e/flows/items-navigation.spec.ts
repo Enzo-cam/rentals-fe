@@ -33,6 +33,7 @@ test("Ana signs in and lands on the items, and moves between the items and her a
     "Artículos",
     "Clientes",
     "Reservas",
+    "Hoja",
     "Cuenta",
   ]);
   await expect(nav.getByRole("link", { name: "Artículos" })).toHaveAttribute(
@@ -79,6 +80,7 @@ test("Beto, who is crew, has no Clientes in the navigation", async ({
   await expect(sections(page).getByRole("link")).toHaveText([
     "Artículos",
     "Reservas",
+    "Hoja",
     "Cuenta",
   ]);
 });
@@ -112,6 +114,63 @@ test("Reservas in the navigation goes to the list of bookings", async ({
   await sections(page).getByRole("link", { name: "Reservas" }).click();
   await page.waitForURL("**/reservas");
   await expect(page.getByRole("heading", { name: "Reservas" })).toBeVisible();
+});
+
+/** AC-F15 */
+test("Hoja is in the navigation of every role, is the current section in /hoja, and the five sections fit at 360 px", async ({
+  page,
+}) => {
+  await signInThroughProxy(page, USERS.ana.email, USERS.ana.password);
+  await openItemsScreen(page, "/articulos");
+  const nav = sections(page);
+  await expect(nav.getByRole("link")).toHaveText([
+    "Artículos",
+    "Clientes",
+    "Reservas",
+    "Hoja",
+    "Cuenta",
+  ]);
+
+  const boxes = [];
+  for (const link of await nav.getByRole("link").all()) {
+    const box = await link.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    expect(await link.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(
+      0,
+    );
+    boxes.push(box!);
+  }
+  const first = boxes[0];
+  const last = boxes[boxes.length - 1];
+  expect(first.x).toBeGreaterThanOrEqual(0);
+  expect(Math.abs(first.x - (360 - (last.x + last.width)))).toBeLessThan(1);
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
+
+  await nav.getByRole("link", { name: "Hoja" }).click();
+  await page.waitForURL("**/hoja");
+  await expect(nav.getByRole("link", { name: "Hoja" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(nav.getByRole("link", { name: "Reservas" })).not.toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+
+  await signInThroughProxy(page, USERS.beto.email, USERS.beto.password);
+  await openItemsScreen(page, "/articulos");
+  await expect(nav.getByRole("link")).toHaveText([
+    "Artículos",
+    "Reservas",
+    "Hoja",
+    "Cuenta",
+  ]);
 });
 
 /** AC-4 */

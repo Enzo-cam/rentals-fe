@@ -2,8 +2,10 @@ import { defineConfig, devices } from "@playwright/test";
 
 import {
   E2E_ORIGIN_SECRET,
+  FAKE_API_PORT,
   FAKE_API_URL,
   FRONT_ORIGIN,
+  FRONT_PORT,
 } from "./e2e/support/env";
 
 /** Runs against `next start` (build first); one worker because the fake API holds global state. */
@@ -33,11 +35,15 @@ export default defineConfig({
     {
       command: "node e2e/support/fake-api.mjs",
       url: `${FAKE_API_URL}/__control/ping`,
-      env: { ORIGIN_SECRET: E2E_ORIGIN_SECRET, FRONT_ORIGIN },
+      env: {
+        ORIGIN_SECRET: E2E_ORIGIN_SECRET,
+        FRONT_ORIGIN,
+        FAKE_API_PORT: String(FAKE_API_PORT),
+      },
       reuseExistingServer: false,
     },
     {
-      command: "pnpm start",
+      command: `pnpm exec next start -p ${FRONT_PORT}`,
       url: FRONT_ORIGIN,
       env: {
         API_URL: FAKE_API_URL,

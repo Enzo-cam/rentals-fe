@@ -8,23 +8,27 @@ import { createBookingsApi, isBookingsPath } from "./fake-bookings-api.mjs";
 import { createCustomersApi, isCustomersPath } from "./fake-customers-api.mjs";
 import { createItemsApi, isItemsPath } from "./fake-items-api.mjs";
 import { SESSION_PATHS, createSessionApi } from "./fake-session-api.mjs";
+import {
+  createWeekendSheetApi,
+  isWeekendSheetPath,
+} from "./fake-weekend-sheet-api.mjs";
 
-const PORT = Number(process.env.FAKE_API_PORT ?? 4010);
+const PORT = Number(process.env.FAKE_API_PORT ?? 4007);
 const SECRET = process.env.ORIGIN_SECRET;
 const HEALTH_MODES = ["ok", "down", "hang", "reset", "badbody", "notfound"];
 const HANG_MS = 15_000;
 
 const sessionApi = createSessionApi({
-  frontOrigin: process.env.FRONT_ORIGIN ?? "http://localhost:3100",
+  frontOrigin: process.env.FRONT_ORIGIN ?? "http://localhost:3005",
 });
 const itemsApi = createItemsApi({
   accessOf: sessionApi.accessOf,
-  frontOrigin: process.env.FRONT_ORIGIN ?? "http://localhost:3100",
+  frontOrigin: process.env.FRONT_ORIGIN ?? "http://localhost:3005",
 });
 
 const customersApi = createCustomersApi({
   accessOf: sessionApi.accessOf,
-  frontOrigin: process.env.FRONT_ORIGIN ?? "http://localhost:3100",
+  frontOrigin: process.env.FRONT_ORIGIN ?? "http://localhost:3005",
 });
 
 const availabilityApi = createAvailabilityApi({
@@ -35,6 +39,11 @@ const bookingsApi = createBookingsApi({
   accessOf: sessionApi.accessOf,
   customerOf: customersApi.find,
   itemOf: itemsApi.find,
+});
+
+const weekendSheetApi = createWeekendSheetApi({
+  accessOf: sessionApi.accessOf,
+  bookingsOf: bookingsApi.shownBookingsOf,
 });
 
 let healthMode = "ok";
@@ -182,6 +191,9 @@ const server = createServer(async (req, res) => {
     return viaApi(availabilityApi, req, res, path, url);
   }
   if (isBookingsPath(path)) return viaApi(bookingsApi, req, res, path, url);
+  if (isWeekendSheetPath(path)) {
+    return viaApi(weekendSheetApi, req, res, path, url);
+  }
 
   if (path.startsWith("/echo")) {
     const bodyLength = await readBody(req);

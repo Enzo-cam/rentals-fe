@@ -8,6 +8,8 @@ import {
 import {
   linkToken,
   N1,
+  N2,
+  N2_ID,
   openScreen,
   passwordLink,
   sessionCookie,
@@ -221,4 +223,21 @@ test("a user with two businesses goes to /elegir-negocio", async ({ page }) => {
   await openScreen(page, passwordLink("dario"));
   await submit(page);
   await page.waitForURL("**/elegir-negocio");
+});
+
+/** AC-F18: the role of the business he picks decides where he lands, and only the id travels. */
+test("Dario picks Eventos Juan as crew and lands on the sheet", async ({
+  page,
+  request,
+}) => {
+  await openScreen(page, passwordLink("dario"));
+  await submit(page);
+  await page.waitForURL("**/elegir-negocio");
+  await page.getByRole("button", { name: `${N2} · Reparto` }).click();
+
+  await page.waitForURL("**/hoja");
+  const selected = (await apiRequests(request)).find(
+    (call) => call.path === "/auth/select-business",
+  );
+  expect(JSON.parse(selected?.body ?? "")).toEqual({ businessId: N2_ID });
 });
