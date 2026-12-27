@@ -152,3 +152,24 @@ export const BOOKING_ACTION_TEXTS = {
     `${itemName}: pediste ${formatWholeNumber(requested)} y hay ${formatWholeNumber(available)} ${available === 1 ? "libre" : "libres"}.`,
   archivedItem: (itemName: string) => `${itemName}: dado de baja.`,
 };
+
+export const QUOTE_TEXTS = {
+  control: "Enviar por WhatsApp",
+  showPrices: "Mostrar precio de cada cosa",
+  send: "Mandar el PDF",
+  openChat: (customerName: string) => `Abrir el chat de ${customerName}`,
+  copied:
+    "El mensaje queda copiado: si no aparece en WhatsApp, mantené apretado y pegalo.",
+  downloaded: "Se descargó el PDF. Adjuntalo en el chat de WhatsApp.",
+  failed: "No se pudo armar el PDF.",
+  noChat: (customerName: string, whatsapp: string) =>
+    `No se puede abrir el chat: el WhatsApp de ${customerName} (${whatsapp}) no tiene 10 dígitos.`,
+  title: (customerName: string) => `Presupuesto para ${customerName}`,
+  message: (
+    customerName: string,
+    businessName: string,
+    date: string,
+    total: string,
+  ) =>
+    `Hola ${customerName}! Te paso el presupuesto de ${businessName} para el ${date}. Total: ${total}.`,
+};

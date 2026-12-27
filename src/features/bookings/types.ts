@@ -7,6 +7,26 @@ export type BookingRef = components["schemas"]["BookingRef"];
 export type Booking =
   components["schemas"]["BookingWithPrices"] | components["schemas"]["Booking"];
 
+/** The only shape of a booking a quote is made of: the one that carries the prices. */
+export type PricedBooking = components["schemas"]["BookingWithPrices"];
+
+/**
+ * What the PDF of a quote says, already as text: the drawing decides nothing. A `null` is a part the PDF does not have.
+ * The address, the note, the WhatsApp, the status, the ids and the balance are not here, so they cannot be printed.
+ */
+export type Quote = {
+  fileName: string;
+  businessName: string;
+  title: string;
+  event: string | null;
+  lines: { text: string; price: string | null }[];
+  freight: string | null;
+  delivery: string;
+  pickup: string;
+  deposit: string | null;
+  total: string;
+};
+
 /** An item the picker offers: with its list price for the roles that view prices (the ones that create bookings). */
 export type ActiveItem =
   components["schemas"]["ItemWithPrice"] | components["schemas"]["Item"];
