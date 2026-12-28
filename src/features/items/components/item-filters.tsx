@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FilterLabel } from "@/components/ui/filter-label";
+import { SearchInput } from "@/components/ui/search-input";
 
 import { itemsHref, parseItemFilters } from "../api/filters";
 import { useItemCategories } from "../hooks/use-item-categories";
@@ -46,11 +46,14 @@ export function ItemFilterBar({ filters }: { filters: ItemFilters }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <form onSubmit={search} className="flex flex-col gap-2">
-        <Label htmlFor="items-search">{FILTER_TEXTS.search}</Label>
+    <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
+      <form
+        onSubmit={search}
+        className="flex min-w-72 flex-col gap-2 lg:flex-1"
+      >
+        <FilterLabel htmlFor="items-search">{FILTER_TEXTS.search}</FilterLabel>
         <div className="flex gap-2">
-          <Input
+          <SearchInput
             key={filters.q ?? ""}
             id="items-search"
             name="q"
@@ -62,7 +65,7 @@ export function ItemFilterBar({ filters }: { filters: ItemFilters }) {
         </div>
       </form>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="items-status">{FILTER_TEXTS.status}</Label>
+        <FilterLabel htmlFor="items-status">{FILTER_TEXTS.status}</FilterLabel>
         <select
           id="items-status"
           className={SELECT_CLASS}
@@ -87,7 +90,9 @@ export function ItemFilterBar({ filters }: { filters: ItemFilters }) {
         <p>{FILTER_TEXTS.categoriesFailed}</p>
       ) : (
         <div className="flex flex-col gap-2">
-          <Label htmlFor="items-category">{FILTER_TEXTS.category}</Label>
+          <FilterLabel htmlFor="items-category">
+            {FILTER_TEXTS.category}
+          </FilterLabel>
           <select
             id="items-category"
             className={SELECT_CLASS}

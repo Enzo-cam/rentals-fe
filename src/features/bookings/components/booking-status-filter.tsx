@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
-import { Label } from "@/components/ui/label";
+import { FilterLabel } from "@/components/ui/filter-label";
 
 import {
   BOOKING_STATUSES,
@@ -22,8 +22,10 @@ const SELECT_CLASS =
 export function BookingStatusFilter({ filters }: { filters: BookingFilters }) {
   const router = useRouter();
   return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor="bookings-status">{BOOKINGS_TEXTS.status}</Label>
+    <div className="flex flex-col gap-2 lg:w-56">
+      <FilterLabel htmlFor="bookings-status">
+        {BOOKINGS_TEXTS.status}
+      </FilterLabel>
       <select
         id="bookings-status"
         className={SELECT_CLASS}

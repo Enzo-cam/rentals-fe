@@ -5,7 +5,8 @@ import type { FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FilterLabel } from "@/components/ui/filter-label";
+import { SearchInput } from "@/components/ui/search-input";
 
 import { availabilityHref, parseAvailabilityFilters } from "../api/filters";
 import type { AvailabilityFilters } from "../types";
@@ -42,9 +43,14 @@ export function AvailabilityForm({
   }
 
   return (
-    <form onSubmit={consult} className="flex flex-col gap-4">
+    <form
+      onSubmit={consult}
+      className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-end lg:gap-3"
+    >
       <div className="flex flex-col gap-2">
-        <Label htmlFor="availability-from">{AVAILABILITY_TEXTS.from}</Label>
+        <FilterLabel htmlFor="availability-from">
+          {AVAILABILITY_TEXTS.from}
+        </FilterLabel>
         <Input
           key={filters.from ?? ""}
           id="availability-from"
@@ -54,7 +60,9 @@ export function AvailabilityForm({
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="availability-to">{AVAILABILITY_TEXTS.to}</Label>
+        <FilterLabel htmlFor="availability-to">
+          {AVAILABILITY_TEXTS.to}
+        </FilterLabel>
         <Input
           key={filters.to ?? ""}
           id="availability-to"
@@ -63,9 +71,11 @@ export function AvailabilityForm({
           defaultValue={filters.to ?? ""}
         />
       </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="availability-search">{AVAILABILITY_TEXTS.search}</Label>
-        <Input
+      <div className="flex min-w-48 flex-col gap-2 lg:flex-1">
+        <FilterLabel htmlFor="availability-search">
+          {AVAILABILITY_TEXTS.search}
+        </FilterLabel>
+        <SearchInput
           key={filters.q ?? ""}
           id="availability-search"
           name="q"
@@ -73,7 +83,7 @@ export function AvailabilityForm({
           defaultValue={filters.q ?? ""}
         />
       </div>
-      <Button type="submit" size="lg">
+      <Button type="submit" size="lg" className="lg:h-11 lg:text-base">
         {AVAILABILITY_TEXTS.submit}
       </Button>
     </form>
