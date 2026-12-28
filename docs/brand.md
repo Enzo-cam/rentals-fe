@@ -10,33 +10,36 @@ El nombre del producto todavía no está decidido: el press kit usa `[NOMBRE]`. 
 
 ## Color
 
-Bosque de fondo, mostaza de acento. Los valores viven en `src/app/globals.css` como variables semánticas de shadcn; las
-pantallas usan los nombres (`bg-background`, `text-muted-foreground`, `bg-highlight`…) y **nunca un color suelto** (ni
-un hex, ni `bg-green-900`).
+Fondo blanco único, bosque para el texto, el menú y las acciones, mostaza de acento. Los valores viven en
+`src/app/globals.css` como variables semánticas de shadcn; las pantallas usan los nombres (`bg-background`,
+`text-muted-foreground`, `bg-highlight`…) y **nunca un color suelto** (ni un hex, ni `bg-green-900`). La decisión es del
+dueño (2026-12-04, `docs/diseno/2026-12-04-web-escritorio.md`) y reemplaza el fondo hueso del press kit.
 
 | Nombre | Valor | Variable | Para qué |
 |---|---|---|---|
-| Bosque | `#10291F` | `--foreground`, `--primary` | Texto, acción principal y el fondo del modo oscuro |
-| Hueso | `#F1E9D8` | `--background`, `--primary-foreground` | Fondo de la aplicación y texto sobre bosque |
-| Mostaza | `#F2B33D` | `--highlight` | **Solo el punto de la marca y un acento**: una etiqueta de estado, un conteo que importa |
-| Bosque 2 | `#1A3B2E` | `--card` (oscuro) | Superficies sobre bosque |
-| Hueso 2 | `#E3D8C2` | `--card`, `--secondary`, `--muted`, `--accent` | Superficies sobre hueso: tarjetas, listas, campos |
-| Texto secundario | `#3E5248` (claro) · `#B9C4BB` (oscuro) | `--muted-foreground` | Ayudas, fechas, detalle |
+| Bosque | `#10291F` | `--foreground`, `--primary`, `--sidebar` | Texto, acción principal y el menú de la compu |
+| Blanco | `#FFFFFF` | `--background`, `--card`, `--popover` | Fondo único: pantallas, tarjetas, tablas y campos |
+| Borde fino | `#E6EAE7` · `#D9DFDB` | `--border` · `--input` | Separa las superficies y los campos |
+| Gris suave | `#F3F6F4` | `--secondary`, `--muted`, `--accent` | Sección activa de la barra de abajo y hover |
+| Hueso | `#F1E9D8` | `--primary-foreground`, `--sidebar-foreground` | Texto sobre bosque |
+| Mostaza | `#F2B33D` | `--highlight` | El punto de la marca y acentos: la sección activa del menú y la franja de lo que vuelve |
+| Texto secundario | `#3E5248` | `--muted-foreground` | Etiquetas de filtro, ayudas, fechas, detalle |
 
-- La acción principal es una **píldora bosque con texto hueso** sobre fondo claro. En modo oscuro, la acción principal
-  pasa a mostaza con texto bosque. La mostaza sobre hueso no se usa para texto: no contrasta.
+- La acción principal es una **píldora bosque con texto hueso**. La mostaza sobre blanco no se usa para texto: no
+  contrasta.
 - El error usa `--destructive`, un rojo cálido: el press kit no define uno.
-- Estados de una reserva: el press kit no los define. Se resuelven con bosque, hueso 2 y mostaza, siempre como píldora
-  con texto (nunca solo color), en `BookingStatusBadge`:
+- Estados de una reserva: **un color por estado** (texto, fondo y borde; variables `--status-*`), siempre como píldora
+  fina con un punto y el texto (nunca solo color), en `BookingStatusBadge`:
 
-  | Estado | Texto | Estilo |
-  |---|---|---|
-  | Bloqueo | Bloqueo | Mostaza (`bg-highlight`, `text-highlight-foreground`) |
-  | Confirmada | Confirmada | Bosque (`bg-primary`, `text-primary-foreground`) |
-  | Entregada | Entregada | Borde bosque, fondo transparente, texto bosque |
-  | Devuelta | Devuelta | Hueso 2 (`bg-secondary`, `text-secondary-foreground`) |
-  | Cancelada | Cancelada | Hueso 2 |
-  | Bloqueo vencido (`holdExpired`) | Bloqueo vencido | Hueso 2 |
+  | Estado | Texto | Fondo | Borde |
+  |---|---|---|---|
+  | Bloqueo | `#8A5A00` | `#FDF4DE` | `#F1D59A` |
+  | Confirmada | `#1E5A3A` | `#E9F3ED` | `#BFD9C9` |
+  | Entregada | `#22557A` | `#EAF1F8` | `#BED2E4` |
+  | Devuelta | `#55615B` | `#F2F4F3` | `#D8DDDA` |
+  | Cancelada | `#9A3A2A` | `#FBEDE9` | `#EFC7BD` |
+
+  El bloqueo vencido (`holdExpired`, texto "Bloqueo vencido") usa los colores de Devuelta.
 
 ## Tipografía
 
@@ -65,8 +68,19 @@ un hex, ni `bg-green-900`).
 
 - Botones: **píldora** (`rounded-full`), de 44 px de alto como mínimo; la acción principal de una pantalla, de 56 px
   (`size="lg"`). Campos de 44 px de alto y 16 px de texto (iOS no hace zoom al enfocar).
-- Tarjetas y listas: radio de 20 px (`--radius: 1.25rem`). Etiquetas de estado: píldora.
+- Tarjetas y listas: radio de 20 px (`--radius: 1.25rem`); las de la Hoja, 12 px, con una franja izquierda bosque si
+  sale y mostaza si vuelve. Etiquetas de estado: píldora.
 - Una pantalla de celular tiene una sola acción principal.
+
+## Compu
+
+Desde 1024 px el menú va a la izquierda, en bosque, agrupado en **Operación** (Hoja, Reservas, Disponibilidad) y
+**Catálogo** (Artículos, Clientes), con el usuario en el pie (`AppSidebar`). La sección activa lleva una línea mostaza de
+3 px a la derecha, un degradado mostaza (transparente → 26 %) hasta el borde, el ícono en mostaza y el texto blanco en
+negrita. Debajo de 1024 px va la barra de abajo (`AppNavigation`).
+
+Los filtros llevan la etiqueta arriba, en 12 px semibold y texto secundario (`FilterLabel`); la búsqueda lleva su ícono
+de línea (`SearchInput`). Sin emojis.
 
 ## Voz
 

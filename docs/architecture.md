@@ -22,7 +22,7 @@ src/
 ├── app/                        rutas: composición y renderizado, nada más
 │   ├── (publico)/              landing y páginas indexables: Server Components, sin React Query
 │   ├── (app)/                  aplicación del negocio: islas de cliente con React Query
-│   │   └── (negocio)/          pantallas con negocio activo: layout con la barra de abajo (AppNavigation)
+│   │   └── (negocio)/          pantallas con negocio activo: layout con el menú de la compu o la barra de abajo
 │   ├── (admin)/                backoffice (paso 9)
 │   ├── api/[...path]/          proxy BFF (ADR-0001)
 │   └── (dev)/gallery/          galería de stories para tests de componentes; 404 en producción
