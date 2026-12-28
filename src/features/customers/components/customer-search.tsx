@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FilterLabel } from "@/components/ui/filter-label";
+import { SearchInput } from "@/components/ui/search-input";
 
 import { customersHref, parseCustomerFilters } from "../api/filters";
 import type { CustomerFilters } from "../types";
@@ -30,9 +30,11 @@ export function CustomerSearch({ filters }: { filters: CustomerFilters }) {
 
   return (
     <form onSubmit={search} className="flex flex-col gap-2">
-      <Label htmlFor="customers-search">{CUSTOMERS_TEXTS.searchLabel}</Label>
+      <FilterLabel htmlFor="customers-search">
+        {CUSTOMERS_TEXTS.searchLabel}
+      </FilterLabel>
       <div className="flex gap-2">
-        <Input
+        <SearchInput
           key={filters.q ?? ""}
           id="customers-search"
           name="q"

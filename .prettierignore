@@ -7,3 +7,5 @@ playwright-report/
 test-results/
 # Prose docs are wrapped by hand; Prettier checks code only.
 *.md
+# Design mockups: fragments of the design tool, not code.
+docs/diseno/

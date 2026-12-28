@@ -30,7 +30,7 @@ test.describe("the four screens of the session", () => {
   test("/cuenta", async ({ page }) => {
     await signInThroughProxy(page, USERS.ana.email, USERS.ana.password);
     await openScreen(page, "/cuenta");
-    await expect(page.getByText(N1)).toBeVisible();
+    await expect(page.getByRole("main").getByText(N1)).toBeVisible();
     await expectPrivatePage(page);
   });
 

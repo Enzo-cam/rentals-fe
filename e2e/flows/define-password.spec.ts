@@ -42,8 +42,10 @@ test("Carla defines her password, lands on /cuenta and the token only travels in
 
   await page.waitForURL("**/articulos");
   await page.goto("/cuenta");
-  await expect(page.getByText("Carla", { exact: true })).toBeVisible();
-  await expect(page.getByText(N1)).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Carla", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("main").getByText(N1)).toBeVisible();
   await expect(page.getByText("Encargado", { exact: true })).toBeVisible();
   expect(await sessionCookie(context)).toBeDefined();
 

@@ -24,6 +24,10 @@ export const NAVIGATION_TEXTS = {
   bookings: "Reservas",
   weekendSheet: "Hoja",
   account: "Cuenta",
+  availability: "Disponibilidad",
+  operation: "Operación",
+  catalog: "Catálogo",
+  product: "Rentals",
 };
 
 export const READ_ONLY_NOTICE =

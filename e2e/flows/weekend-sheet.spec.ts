@@ -2,6 +2,7 @@ import {
   expect,
   test,
   type APIRequestContext,
+  type Locator,
   type Page,
 } from "@playwright/test";
 
@@ -88,6 +89,59 @@ const more = (page: Page) =>
   main(page).getByRole("button", { name: "Ver más" });
 const retry = (page: Page) =>
   main(page).getByRole("button", { name: "Reintentar" });
+const kindOption = (page: Page, name: string) =>
+  page.getByRole("radiogroup", { name: "Tipo" }).getByRole("radio", { name });
+
+const KIND_OPTIONS = ["Todo", "Entregas", "Retiros", "Atrasados"];
+
+/** Shift+Tab from the field after the group, as a keyboard user does, and then to the option, checked or not. */
+async function focusByKeyboard(page: Page, option: Locator) {
+  await page.getByLabel("Estado").focus();
+  await page.keyboard.press("Shift+Tab");
+  await option.focus();
+}
+
+/** How many pixels differ between two screenshots of the same box with at least that WCAG contrast. */
+async function contrastingPixels(
+  page: Page,
+  before: Buffer,
+  after: Buffer,
+  contrast: number,
+) {
+  return page.evaluate(
+    async ({ shots, contrast }) => {
+      const [first, second] = await Promise.all(
+        shots.map(async (shot) => {
+          const bytes = Uint8Array.from(atob(shot), (c) => c.charCodeAt(0));
+          const image = await createImageBitmap(new Blob([bytes]));
+          const canvas = new OffscreenCanvas(image.width, image.height);
+          const context = canvas.getContext("2d")!;
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, image.width, image.height).data;
+        }),
+      );
+      const luminance = (data: Uint8ClampedArray, at: number) =>
+        [0.2126, 0.7152, 0.0722].reduce((sum, weight, channel) => {
+          const c = data[at + channel] / 255;
+          const linear =
+            c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          return sum + weight * linear;
+        }, 0);
+      let count = 0;
+      for (let at = 0; at < first.length; at += 4) {
+        const [low, high] = [luminance(first, at), luminance(second, at)].sort(
+          (a, b) => a - b,
+        );
+        if ((high + 0.05) / (low + 0.05) >= contrast) count++;
+      }
+      return count;
+    },
+    {
+      shots: [before.toString("base64"), after.toString("base64")],
+      contrast,
+    },
+  );
+}
 
 async function signInAs(page: Page, user: keyof typeof USERS) {
   await signInThroughProxy(page, USERS[user].email, USERS[user].password);
@@ -149,7 +203,7 @@ test("each day shows its movements in the order of the API, and a row has the ti
     "Av. Costanera 1200, Corrientes",
     "Silla Tiffany blanca × 8 · Copa de vino × 12",
     "Llevar mantel de repuesto",
-    "Saldo a cobrar $ 12.000",
+    "A cobrar $ 12.000",
   ]) {
     await expect(lucia).toContainText(text);
   }
@@ -166,11 +220,11 @@ test("each day shows its movements in the order of the API, and a row has the ti
   const bar = rowsOf(page, "sáb 9 mar");
   await expect(bar).toHaveCount(2);
   await expect(bar.nth(0)).toHaveText(
-    `Entrega 11:30 Bloqueo ${BAR_NAME} 3624 987654 Copa de vino × 20 Saldo a cobrar $ 8.000`,
+    `Entrega 11:30 Bloqueo ${BAR_NAME} 3624 987654 Copa de vino × 20 A cobrar $ 8.000`,
     { useInnerText: true },
   );
   await expect(bar.nth(1)).toHaveText(
-    `Retiro 19:00 Bloqueo ${BAR_NAME} 3624 987654 Copa de vino × 20 Saldo a cobrar $ 8.000`,
+    `Retiro 19:00 Bloqueo ${BAR_NAME} 3624 987654 Copa de vino × 20 A cobrar $ 8.000`,
     { useInnerText: true },
   );
 
@@ -375,7 +429,7 @@ test("the overdue pickups go first, with their day and time, and then the days o
   await expect(overdue.nth(1)).toContainText("Retiro dom 24 mar, 19:00");
   await expect(overdue.nth(1)).toContainText("Entregada");
   await expect(overdue.nth(1)).toContainText("Calle 9 de Julio 450");
-  await expect(overdue.nth(1)).toContainText("Saldo a cobrar $ 2.500");
+  await expect(overdue.nth(1)).toContainText("A cobrar $ 2.500");
 
   const friday = rowsOf(page, "vie 5 abr");
   await expect(friday).toHaveCount(1);
@@ -418,7 +472,7 @@ test("Consultar puts the type, the status and the search in the URL and in the r
   await signInAs(page, "ana");
   await openSheet(page, "/hoja");
   await calls(request, 1);
-  await page.getByLabel("Tipo").selectOption({ label: "Retiros" });
+  await kindOption(page, "Retiros").check();
   await page.getByLabel("Estado").selectOption({ label: "Confirmada" });
   await page.getByLabel("Buscar cliente").fill("lucía");
   await page.getByRole("button", { name: "Consultar" }).click();
@@ -439,12 +493,12 @@ test("Consultar puts the type, the status and the search in the URL and in the r
   await page.reload();
   await expect(page.getByLabel("Desde")).toHaveValue("2030-03-07");
   await expect(page.getByLabel("Hasta")).toHaveValue("2030-03-10");
-  await expect(page.getByLabel("Tipo")).toHaveValue("pickup");
+  await expect(kindOption(page, "Retiros")).toBeChecked();
   await expect(page.getByLabel("Estado")).toHaveValue("confirmed");
   await expect(page.getByLabel("Buscar cliente")).toHaveValue("lucía");
   await expect(rowsOf(page, "dom 10 mar")).toHaveCount(1);
 
-  await page.getByLabel("Tipo").selectOption({ label: "Todos" });
+  await kindOption(page, "Todo").check();
   await page.getByLabel("Estado").selectOption({ label: "Todos" });
   await page.getByRole("button", { name: "Consultar" }).click();
   await page.waitForURL((url) => !url.searchParams.has("kind"));
@@ -677,7 +731,7 @@ test("a deposit over the total says how much is in favor of the customer", async
   const lucia = rowsOf(page, "vie 8 mar");
   await expect(lucia).toContainText("A favor del cliente $ 1.500");
   await expect(lucia.getByText("$ 1.500")).toHaveCSS("font-weight", "800");
-  await expect(lucia).not.toContainText("Saldo a cobrar");
+  await expect(lucia).not.toContainText("A cobrar");
   await expect(lucia).not.toContainText("Saldado");
   await expect(lucia).not.toContainText("-$");
 });
@@ -689,7 +743,7 @@ test("the crew sees the same rows, with the balance and without any price", asyn
   await signInAs(page, "beto");
   await openSheet(page, PATH);
   const lucia = rowsOf(page, "vie 8 mar");
-  await expect(lucia).toContainText("Saldo a cobrar $ 12.000");
+  await expect(lucia).toContainText("A cobrar $ 12.000");
   await expect(lucia).toContainText(
     "Silla Tiffany blanca × 8 · Copa de vino × 12",
   );
@@ -707,7 +761,7 @@ test("the manager sees what the owner sees", async ({ page }) => {
   await expect(headings(page)).toHaveText(["vie 8 mar", "sáb 9 mar"]);
   const lucia = rowsOf(page, "vie 8 mar");
   await expect(lucia).toContainText("Entrega 08:00");
-  await expect(lucia).toContainText("Saldo a cobrar $ 12.000");
+  await expect(lucia).toContainText("A cobrar $ 12.000");
   await expect(rowsOf(page, "sáb 9 mar")).toHaveCount(2);
 });
 
@@ -718,9 +772,7 @@ test("Olga, whose business is read only, sees the sheet of her business and only
   await signInAs(page, "olga");
   await openSheet(page, PATH);
   await expect(rowsOf(page, "vie 8 mar")).toContainText("Cliente de Olga");
-  await expect(rowsOf(page, "vie 8 mar")).toContainText(
-    "Saldo a cobrar $ 1.000",
-  );
+  await expect(rowsOf(page, "vie 8 mar")).toContainText("A cobrar $ 1.000");
   await expect(rowsOf(page, "dom 10 mar")).toContainText("Cliente de Olga");
   expect(await main(page).getByRole("button").allInnerTexts()).toEqual([
     "Consultar",
@@ -739,4 +791,147 @@ test("/hoja is Spanish, not indexable and fits in 360 px, with the longest name"
   const box = await page.getByLabel("Desde").boundingBox();
   expect(box).not.toBeNull();
   expect(box!.height).toBeGreaterThanOrEqual(44);
+});
+
+/** The pill of each status has its own color, and the stripe of a card says whether it goes out or comes back. */
+test("each status has its color, and a delivery and a pickup have a different stripe", async ({
+  page,
+}) => {
+  await signInAs(page, "ana");
+  await openSheet(page, APRIL_PATH, APRIL_FRIDAY);
+  const badge = (name: string) =>
+    main(page).locator("[data-slot=badge]").filter({ hasText: name }).first();
+  for (const [name, color] of [
+    ["Confirmada", "rgb(30, 90, 58)"],
+    ["Entregada", "rgb(34, 85, 122)"],
+    ["Devuelta", "rgb(85, 97, 91)"],
+  ]) {
+    await expect(badge(name)).toHaveCSS("color", color);
+  }
+  const friday = rowsOf(page, "vie 5 abr");
+  await expect(friday).toHaveCSS("border-left-width", "4px");
+  await expect(friday).toHaveCSS("border-left-color", "rgb(16, 41, 31)");
+  await expect(rowsOf(page, "Retiros atrasados").first()).toHaveCSS(
+    "border-left-color",
+    "rgb(242, 179, 61)",
+  );
+  await expect(friday.getByText("Saldado")).toHaveCSS(
+    "color",
+    "rgb(30, 90, 58)",
+  );
+
+  await openSheet(page, PATH);
+  await expect(badge("Bloqueo")).toHaveCSS("color", "rgb(138, 90, 0)");
+});
+
+/** The filters are one row in the computer. */
+test("at 1440 px the filters of the sheet are one row", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signInAs(page, "ana");
+  await openSheet(page, PATH);
+  const from = (await page.getByLabel("Desde").boundingBox())!;
+  const search = (await page.getByLabel("Buscar cliente").boundingBox())!;
+  const submit = (await page
+    .getByRole("button", { name: "Consultar" })
+    .boundingBox())!;
+  expect(Math.abs(from.y - search.y)).toBeLessThan(2);
+  expect(Math.abs(from.y - submit.y)).toBeLessThan(2);
+  const labelTop = async (text: string) =>
+    (await main(page).getByText(text, { exact: true }).boundingBox())!.y;
+  expect(await labelTop("Tipo")).toBe(await labelTop("Desde"));
+});
+
+/**
+ * The focus indicator of Tipo, measured on the pixels: what changes with 3:1 or more has to be at least as much as a
+ * 1 px ring around the option.
+ */
+for (const theme of ["light", "dark"]) {
+  test(`in the ${theme} theme the keyboard focus shows on every option of Tipo, checked or not`, async ({
+    page,
+  }) => {
+    test.slow();
+    await signInAs(page, "ana");
+    await openSheet(page, PATH);
+    await expect(rowsOf(page, "vie 8 mar")).toHaveCount(1);
+    await page.evaluate(
+      (dark) => document.documentElement.classList.toggle("dark", dark),
+      theme === "dark",
+    );
+    for (const name of KIND_OPTIONS) {
+      for (const checked of [true, false]) {
+        const option = kindOption(page, name);
+        const other = KIND_OPTIONS.find((value) => value !== name)!;
+        await kindOption(page, checked ? name : other).check();
+        await option.blur();
+        await page.getByLabel("Estado").blur();
+        const segment = option.locator("..");
+        const rest = await segment.screenshot({ animations: "disabled" });
+        await focusByKeyboard(page, option);
+        await expect(option).toBeFocused();
+        await expect(option).toBeChecked({ checked });
+        const focused = await segment.screenshot({ animations: "disabled" });
+        const box = (await segment.boundingBox())!;
+        expect
+          .soft(
+            await contrastingPixels(page, rest, focused, 3),
+            `${name}, ${checked ? "checked" : "not checked"}`,
+          )
+          .toBeGreaterThanOrEqual(2 * (box.width + box.height));
+        await option.blur();
+      }
+    }
+  });
+}
+
+/** Not byte for byte: the text is rasterized with invisible differences from one screenshot to the next. */
+test("a click or a tap on an option of Tipo draws no focus indicator", async ({
+  page,
+}) => {
+  await signInAs(page, "ana");
+  await openSheet(page, PATH);
+  await expect(rowsOf(page, "vie 8 mar")).toHaveCount(1);
+  const option = kindOption(page, "Retiros");
+  const group = page.getByRole("radiogroup", { name: "Tipo" });
+  for (const press of ["click", "tap"] as const) {
+    await option.check();
+    await option.blur();
+    const rest = await group.screenshot({ animations: "disabled" });
+    await option[press]();
+    await expect(option).toBeFocused();
+    const pressed = await group.screenshot({ animations: "disabled" });
+    expect(await contrastingPixels(page, rest, pressed, 1.2), press).toBe(0);
+    await option.blur();
+  }
+});
+
+test("at 360 px the four options of Tipo fit whole in their control", async ({
+  page,
+}) => {
+  await signInAs(page, "ana");
+  await openSheet(page, PATH);
+  await expect(rowsOf(page, "vie 8 mar")).toHaveCount(1);
+  const measure = await page
+    .getByRole("radiogroup", { name: "Tipo" })
+    .evaluate((group) => {
+      const control = group.lastElementChild!;
+      return {
+        page: document.documentElement.scrollWidth,
+        control: control.clientWidth,
+        content: control.scrollWidth,
+        right: control.getBoundingClientRect().right,
+        options: [...control.children].map((option) => ({
+          text: option.textContent,
+          width: option.clientWidth,
+          content: option.scrollWidth,
+          right: option.getBoundingClientRect().right,
+        })),
+      };
+    });
+  expect(measure.page).toBe(360);
+  expect(measure.content).toBeLessThanOrEqual(measure.control);
+  expect(measure.options).toHaveLength(4);
+  for (const option of measure.options) {
+    expect(option.content, option.text!).toBeLessThanOrEqual(option.width);
+    expect(option.right, option.text!).toBeLessThanOrEqual(measure.right);
+  }
 });

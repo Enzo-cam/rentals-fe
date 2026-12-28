@@ -26,6 +26,24 @@
   --color-card: var(--card);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-highlight: var(--highlight);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-status-hold: var(--status-hold);
+  --color-status-hold-bg: var(--status-hold-bg);
+  --color-status-hold-border: var(--status-hold-border);
+  --color-status-confirmed: var(--status-confirmed);
+  --color-status-confirmed-bg: var(--status-confirmed-bg);
+  --color-status-confirmed-border: var(--status-confirmed-border);
+  --color-status-delivered: var(--status-delivered);
+  --color-status-delivered-bg: var(--status-delivered-bg);
+  --color-status-delivered-border: var(--status-delivered-border);
+  --color-status-returned: var(--status-returned);
+  --color-status-returned-bg: var(--status-returned-bg);
+  --color-status-returned-border: var(--status-returned-border);
+  --color-status-cancelled: var(--status-cancelled);
+  --color-status-cancelled-bg: var(--status-cancelled-bg);
+  --color-status-cancelled-border: var(--status-cancelled-border);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -36,32 +54,50 @@
 }
 
 /*
- * La paleta del press kit (docs/brand.md): bosque #10291F, hueso #F1E9D8 y mostaza #F2B33D, más sus dos superficies,
- * bosque 2 #1A3B2E y hueso 2 #E3D8C2. Las pantallas usan estos nombres semánticos (bg-background, text-muted-foreground,
- * bg-highlight…) y nunca un color suelto.
+ * La paleta (docs/brand.md): un fondo blanco único con bordes finos, bosque #10291F para el texto, el menú y las
+ * acciones, mostaza #F2B33D de acento y un color por estado de la reserva. Las pantallas usan estos nombres semánticos
+ * (bg-background, text-muted-foreground, bg-highlight…) y nunca un color suelto.
  */
 :root {
-  --background: #f1e9d8;
+  --background: #ffffff;
   --foreground: #10291f;
-  --card: #e3d8c2;
+  --card: #ffffff;
   --card-foreground: #10291f;
-  --popover: #e3d8c2;
+  --popover: #ffffff;
   --popover-foreground: #10291f;
   --primary: #10291f;
   --primary-foreground: #f1e9d8;
-  --secondary: #e3d8c2;
+  --secondary: #f3f6f4;
   --secondary-foreground: #10291f;
-  --muted: #e3d8c2;
+  --muted: #f3f6f4;
   --muted-foreground: #3e5248;
-  --accent: #e3d8c2;
+  --accent: #f3f6f4;
   --accent-foreground: #10291f;
   --highlight: #f2b33d;
   --highlight-foreground: #10291f;
   --destructive: oklch(0.52 0.2 27);
-  --border: #10291f26;
-  --input: #10291f40;
+  --border: #e6eae7;
+  --input: #d9dfdb;
   --ring: #10291f;
   --radius: 1.25rem;
+  --sidebar: #10291f;
+  --sidebar-foreground: #f1e9d8;
+  --sidebar-active: #ffffff;
+  --status-hold: #8a5a00;
+  --status-hold-bg: #fdf4de;
+  --status-hold-border: #f1d59a;
+  --status-confirmed: #1e5a3a;
+  --status-confirmed-bg: #e9f3ed;
+  --status-confirmed-border: #bfd9c9;
+  --status-delivered: #22557a;
+  --status-delivered-bg: #eaf1f8;
+  --status-delivered-border: #bed2e4;
+  --status-returned: #55615b;
+  --status-returned-bg: #f2f4f3;
+  --status-returned-border: #d8ddda;
+  --status-cancelled: #9a3a2a;
+  --status-cancelled-bg: #fbede9;
+  --status-cancelled-border: #efc7bd;
 }
 
 .dark {

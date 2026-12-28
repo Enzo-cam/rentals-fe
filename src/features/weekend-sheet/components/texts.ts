@@ -12,6 +12,7 @@ export const SHEET_TEXTS = {
   status: "Estado",
   search: "Buscar cliente",
   all: "Todos",
+  allKinds: "Todo",
   submit: "Consultar",
   overdue: "Retiros atrasados",
   noOverdue: "No hay retiros atrasados.",
@@ -40,7 +41,7 @@ export const EMPTY_DAY_TEXTS = {
 export const ROW_TEXTS = {
   delivery: "Entrega",
   pickup: "Retiro",
-  toCollect: "Saldo a cobrar",
+  toCollect: "A cobrar",
   settled: "Saldado",
   inFavor: "A favor del cliente",
 };

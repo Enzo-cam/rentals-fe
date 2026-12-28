@@ -42,8 +42,8 @@ src/
 │   ├── (app)/ingresar/         entrar con email y contraseña
 │   ├── (app)/definir-contrasena/  definir la contraseña con el link de WhatsApp (el token va en el fragmento)
 │   ├── (app)/elegir-negocio/   elegir negocio si el usuario tiene varios
-│   ├── (app)/(negocio)/        pantallas con sesión y negocio: layout.tsx pone la barra de abajo (AppNavigation) y el
-│   │                           espacio para que no tape el final
+│   ├── (app)/(negocio)/        pantallas con sesión y negocio: layout.tsx pone el menú a la izquierda desde 1024 px
+│   │                           (AppSidebar) o, debajo, la barra de abajo (AppNavigation) con su espacio
 │   │   ├── cuenta/             quién soy, negocio, rol y salir
 │   │   ├── articulos/          lista y búsqueda; nuevo/, [id]/ (detalle), [id]/editar/ y cargar-lista/
 │   │   ├── clientes/           lista con búsqueda y "Ver más"; alta y edición en una hoja sobre la lista
@@ -88,7 +88,7 @@ src/
 │       ├── hooks/              use-sign-in, use-define-password, use-my-businesses, use-select-business, use-me,
 │       │                       use-sign-out y la lectura del token del fragmento
 │       └── components/         formularios y pantallas, textos, SessionProviders (QueryClient del navegador) y
-│                           AppNavigation (la barra de abajo: Artículos, Clientes, Reservas, Hoja, Cuenta; Reservas también marca /disponibilidad)
+│                           AppNavigation (la barra de abajo: Artículos, Clientes, Reservas, Hoja, Cuenta; Reservas también marca /disponibilidad) y AppSidebar (el menú de la compu; las secciones de los dos, en sections.ts)
 ├── api/
 │   ├── openapi.json            contrato copiado de rentals-be (openapi.source.json dice de qué commit)
 │   ├── schema.d.ts             tipos generados: no se editan
@@ -102,7 +102,7 @@ src/
 │   ├── bff-proxy.ts            el proxy: CSRF, límite de body, timeout, errores 5xx
 │   ├── proxy-rules.ts          reglas puras del proxy: listas de headers, CSRF, IP del cliente
 │   └── server-env.ts           lee API_URL, ORIGIN_SECRET y FRONT_ORIGIN
-├── components/ui/              shadcn/ui (card, button, input, label, alert-dialog, badge, select, sheet, textarea) con la forma de la marca
+├── components/ui/              shadcn/ui (card, button, input, label, alert-dialog, badge, select, sheet, textarea, filter-label, search-input) con la forma de la marca
 │                               (buttonVariants fusiona las clases con cn, para que un Link con forma de botón quede igual), y BrandMark
                                 (la marca como SVG, docs/brand.md)
 └── lib/                        routes.ts (rutas); pages.ts (las entradas de las páginas de una lista, sin repetir);
@@ -117,7 +117,8 @@ scripts/                        api-sync, api-check, check-client-env
 
 ## Reglas
 
-1. **Mobile-first.** Cada pantalla de `(app)` se diseña y se prueba primero a 360 px de ancho.
+1. **Primero la compu, también el celular.** Cada pantalla de `(app)` se diseña para la compu (menú a la izquierda desde
+   1024 px, E2E a 1440 px lo que cambia ahí) y sigue funcionando a 360 px, con la barra abajo.
 2. **Sin lógica de negocio.** Si un componente decide si hay stock o cuánto se cobra, la lógica está en el repo
    equivocado.
 3. **Contrato primero.** Una pantalla que necesita un endpoint nuevo espera a la PR de `rentals-be` que lo

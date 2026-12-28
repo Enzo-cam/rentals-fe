@@ -42,7 +42,7 @@ export function BookingsScreen({ filters }: { filters: BookingFilters }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-end">
         {access.canManage && (
           <Link
             href={ROUTES.newBooking}
@@ -61,7 +61,10 @@ export function BookingsScreen({ filters }: { filters: BookingFilters }) {
       <BookingStatusFilter filters={filters} />
       <Link
         href={bookingsHref({ ...filters, all: !filters.all })}
-        className={buttonVariants({ variant: "outline" })}
+        className={buttonVariants({
+          variant: "outline",
+          className: "lg:self-start",
+        })}
       >
         {filters.all ? BOOKINGS_TEXTS.sinceToday : BOOKINGS_TEXTS.showAll}
       </Link>
