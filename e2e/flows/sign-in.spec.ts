@@ -132,7 +132,9 @@ test("Juan, with two businesses, picks one and /cuenta shows it", async ({
 
   await page.waitForURL("**/articulos");
   await page.goto("/cuenta");
-  await expect(page.getByText(N2, { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText(N2, { exact: true }),
+  ).toBeVisible();
   await expect(page.getByText("Dueño", { exact: true })).toBeVisible();
   const selected = (await apiRequests(request)).find(
     (call) => call.path === "/auth/select-business",

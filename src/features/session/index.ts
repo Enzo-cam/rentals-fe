@@ -6,3 +6,4 @@ export { BusinessPicker } from "./components/business-picker";
 export { ReadOnlyNotice } from "./components/read-only-notice";
 export { useMe } from "./hooks/use-me";
 export { AppNavigation } from "./components/app-navigation";
+export { AppSidebar } from "./components/app-sidebar";

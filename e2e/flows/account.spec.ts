@@ -25,9 +25,10 @@ test("/cuenta shows who Ana is, her business and her role", async ({
   await signInThroughProxy(page, USERS.ana.email, USERS.ana.password);
   await page.goto("/cuenta");
   await expect(page.getByRole("heading", { name: "Tu cuenta" })).toBeVisible();
-  await expect(page.getByText("Ana", { exact: true })).toBeVisible();
-  await expect(page.getByText(N1)).toBeVisible();
-  await expect(page.getByText("Dueño", { exact: true })).toBeVisible();
+  const main = page.getByRole("main");
+  await expect(main.getByText("Ana", { exact: true })).toBeVisible();
+  await expect(main.getByText(N1)).toBeVisible();
+  await expect(main.getByText("Dueño", { exact: true })).toBeVisible();
 });
 
 /** AC-18 */
@@ -70,7 +71,9 @@ test("Salir clears the session, and the next user never sees the previous one", 
   await page.getByRole("button", { name: "Entrar" }).click();
   await page.waitForURL("**/articulos");
   await page.getByRole("link", { name: "Cuenta", exact: true }).click();
-  await expect(page.getByText("Ana", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Ana", { exact: true }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Salir" }).click();
   await page.waitForURL("**/ingresar");
@@ -90,5 +93,7 @@ test("Salir clears the session, and the next user never sees the previous one", 
   await expect(page.getByText("Ana", { exact: true })).toHaveCount(0);
   await expect(page.getByText(N1)).toHaveCount(0);
   await expect(page.getByText("Reparto", { exact: true })).toBeVisible();
-  await expect(page.getByText("Beto", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Beto", { exact: true }),
+  ).toBeVisible();
 });
