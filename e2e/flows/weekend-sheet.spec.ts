@@ -2,6 +2,7 @@ import {
   expect,
   test,
   type APIRequestContext,
+  type Locator,
   type Page,
 } from "@playwright/test";
 
@@ -90,6 +91,57 @@ const retry = (page: Page) =>
   main(page).getByRole("button", { name: "Reintentar" });
 const kindOption = (page: Page, name: string) =>
   page.getByRole("radiogroup", { name: "Tipo" }).getByRole("radio", { name });
+
+const KIND_OPTIONS = ["Todo", "Entregas", "Retiros", "Atrasados"];
+
+/** Shift+Tab from the field after the group, as a keyboard user does, and then to the option, checked or not. */
+async function focusByKeyboard(page: Page, option: Locator) {
+  await page.getByLabel("Estado").focus();
+  await page.keyboard.press("Shift+Tab");
+  await option.focus();
+}
+
+/** How many pixels differ between two screenshots of the same box with at least that WCAG contrast. */
+async function contrastingPixels(
+  page: Page,
+  before: Buffer,
+  after: Buffer,
+  contrast: number,
+) {
+  return page.evaluate(
+    async ({ shots, contrast }) => {
+      const [first, second] = await Promise.all(
+        shots.map(async (shot) => {
+          const bytes = Uint8Array.from(atob(shot), (c) => c.charCodeAt(0));
+          const image = await createImageBitmap(new Blob([bytes]));
+          const canvas = new OffscreenCanvas(image.width, image.height);
+          const context = canvas.getContext("2d")!;
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, image.width, image.height).data;
+        }),
+      );
+      const luminance = (data: Uint8ClampedArray, at: number) =>
+        [0.2126, 0.7152, 0.0722].reduce((sum, weight, channel) => {
+          const c = data[at + channel] / 255;
+          const linear =
+            c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          return sum + weight * linear;
+        }, 0);
+      let count = 0;
+      for (let at = 0; at < first.length; at += 4) {
+        const [low, high] = [luminance(first, at), luminance(second, at)].sort(
+          (a, b) => a - b,
+        );
+        if ((high + 0.05) / (low + 0.05) >= contrast) count++;
+      }
+      return count;
+    },
+    {
+      shots: [before.toString("base64"), after.toString("base64")],
+      contrast,
+    },
+  );
+}
 
 async function signInAs(page: Page, user: keyof typeof USERS) {
   await signInThroughProxy(page, USERS[user].email, USERS[user].password);
@@ -787,4 +839,99 @@ test("at 1440 px the filters of the sheet are one row", async ({ page }) => {
   const labelTop = async (text: string) =>
     (await main(page).getByText(text, { exact: true }).boundingBox())!.y;
   expect(await labelTop("Tipo")).toBe(await labelTop("Desde"));
+});
+
+/**
+ * The focus indicator of Tipo, measured on the pixels: what changes with 3:1 or more has to be at least as much as a
+ * 1 px ring around the option.
+ */
+for (const theme of ["light", "dark"]) {
+  test(`in the ${theme} theme the keyboard focus shows on every option of Tipo, checked or not`, async ({
+    page,
+  }) => {
+    test.slow();
+    await signInAs(page, "ana");
+    await openSheet(page, PATH);
+    await expect(rowsOf(page, "vie 8 mar")).toHaveCount(1);
+    await page.evaluate(
+      (dark) => document.documentElement.classList.toggle("dark", dark),
+      theme === "dark",
+    );
+    for (const name of KIND_OPTIONS) {
+      for (const checked of [true, false]) {
+        const option = kindOption(page, name);
+        const other = KIND_OPTIONS.find((value) => value !== name)!;
+        await kindOption(page, checked ? name : other).check();
+        await option.blur();
+        await page.getByLabel("Estado").blur();
+        const segment = option.locator("..");
+        const rest = await segment.screenshot({ animations: "disabled" });
+        await focusByKeyboard(page, option);
+        await expect(option).toBeFocused();
+        await expect(option).toBeChecked({ checked });
+        const focused = await segment.screenshot({ animations: "disabled" });
+        const box = (await segment.boundingBox())!;
+        expect
+          .soft(
+            await contrastingPixels(page, rest, focused, 3),
+            `${name}, ${checked ? "checked" : "not checked"}`,
+          )
+          .toBeGreaterThanOrEqual(2 * (box.width + box.height));
+        await option.blur();
+      }
+    }
+  });
+}
+
+/** Not byte for byte: the text is rasterized with invisible differences from one screenshot to the next. */
+test("a click or a tap on an option of Tipo draws no focus indicator", async ({
+  page,
+}) => {
+  await signInAs(page, "ana");
+  await openSheet(page, PATH);
+  await expect(rowsOf(page, "vie 8 mar")).toHaveCount(1);
+  const option = kindOption(page, "Retiros");
+  const group = page.getByRole("radiogroup", { name: "Tipo" });
+  for (const press of ["click", "tap"] as const) {
+    await option.check();
+    await option.blur();
+    const rest = await group.screenshot({ animations: "disabled" });
+    await option[press]();
+    await expect(option).toBeFocused();
+    const pressed = await group.screenshot({ animations: "disabled" });
+    expect(await contrastingPixels(page, rest, pressed, 1.2), press).toBe(0);
+    await option.blur();
+  }
+});
+
+test("at 360 px the four options of Tipo fit whole in their control", async ({
+  page,
+}) => {
+  await signInAs(page, "ana");
+  await openSheet(page, PATH);
+  await expect(rowsOf(page, "vie 8 mar")).toHaveCount(1);
+  const measure = await page
+    .getByRole("radiogroup", { name: "Tipo" })
+    .evaluate((group) => {
+      const control = group.lastElementChild!;
+      return {
+        page: document.documentElement.scrollWidth,
+        control: control.clientWidth,
+        content: control.scrollWidth,
+        right: control.getBoundingClientRect().right,
+        options: [...control.children].map((option) => ({
+          text: option.textContent,
+          width: option.clientWidth,
+          content: option.scrollWidth,
+          right: option.getBoundingClientRect().right,
+        })),
+      };
+    });
+  expect(measure.page).toBe(360);
+  expect(measure.content).toBeLessThanOrEqual(measure.control);
+  expect(measure.options).toHaveLength(4);
+  for (const option of measure.options) {
+    expect(option.content, option.text!).toBeLessThanOrEqual(option.width);
+    expect(option.right, option.text!).toBeLessThanOrEqual(measure.right);
+  }
 });

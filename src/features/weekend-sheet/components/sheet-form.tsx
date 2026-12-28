@@ -125,7 +125,11 @@ const KIND_ICONS: Partial<Record<SheetKind, typeof ArrowUpRight>> = {
   pickup: ArrowDownLeft,
 };
 
-/** Radios drawn as one segmented control: the form reads them like any other field. */
+/**
+ * Radios drawn as one segmented control: the form reads them like any other field. The keyboard focus is an outline
+ * inside the option in the color of its text: `--ring` is the color of the checked background, and outside the option
+ * the control clips it.
+ */
 function KindSegments({ kind }: { kind: SheetKind | null }) {
   return (
     <div
@@ -140,14 +144,14 @@ function KindSegments({ kind }: { kind: SheetKind | null }) {
           return (
             <label
               key={value ?? ""}
-              className="relative flex flex-auto items-center justify-center gap-1 px-2 whitespace-nowrap has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-focus-visible:ring-inset lg:px-3"
+              className="relative flex flex-auto items-center justify-center gap-1 px-2 whitespace-nowrap has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:-outline-offset-4 has-focus-visible:outline-current lg:px-3 has-focus-visible:first:rounded-l-lg has-focus-visible:last:rounded-r-lg"
             >
               <input
                 type="radio"
                 name="kind"
                 value={value ?? ""}
                 defaultChecked={value === kind}
-                className="absolute inset-0 cursor-pointer appearance-none"
+                className="absolute inset-0 cursor-pointer appearance-none outline-none"
               />
               {Icon && <Icon aria-hidden="true" className="size-4" />}
               {value === null ? SHEET_TEXTS.allKinds : KIND_LABELS[value]}
